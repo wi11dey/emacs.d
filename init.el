@@ -276,11 +276,6 @@
   ;;;; Fill column
   (setq-default fill-column 80))
 
-;;; Minibuffer
-(p@ckage minibuffer
-  ;;;; Variable Pitch
-  (add-hook '$-inactive-mode-hook #'variable-pitch-mode))
-
 ;;; Blink Cursor
 (p@ckage blink-cursor
   ;;;; Disable
@@ -473,40 +468,6 @@
   ;;;; Enable
   (global-$-mode))
 
-;;; AUCTeX
-(p@ckage auctex
-  ;;;; Build
-  ~(straight-use-package '$)
-
-  (p@ckage tex
-    ~^
-
-    ;;;; Enable
-    (require '$-site)
-
-    ;;;; Font lock
-    (p@ckage $-font
-      ;; Use built-in `tex-mode' syntax highlighting, which highlights all control sequences.
-      (setq TeX-install-font-lock @'$-setup))
-
-    ;;;; Engines
-    ;;;;; OpTeX
-    (setq TeX-engine-alist '((optex "OpTeX" "luatex -fmt optex" "" "")))
-
-    ;;;; Viewer
-    (setq TeX-view-program-selection '((output-pdf "PDF Tools")))
-
-    ;;;; Revert buffer
-    (add-hook 'TeX-after-compilation-finished-functions @'TeX-revert-document-buffer)
-    ;; FIXME upstream this in function itself, it is a bug to not run `TeX-after-compilation-finished-functions' for TeX
-    !(defun my/TeX-run-after-compilation-finished-functions (_process _name)
-       (unless (TeX-error-report-has-errors-p)
-         (run-hook-with-args 'TeX-after-compilation-finished-functions
-                             (with-current-buffer TeX-command-buffer
-                               (expand-file-name
-                                (TeX-active-master (TeX-output-extension)))))))
-    (advice-add @'TeX-TeX-sentinel :after #'my/TeX-run-after-compilation-finished-functions)))
-
 ;;; Text Scale
 (p@ckage text-scale
   !((autoload '$-mode "face-remap" nil t)
@@ -518,10 +479,6 @@
   (keymap-set global-map "C-x C-=" #'$-increase)
   (keymap-set global-map "C-x C--" #'$-decrease)
   (keymap-set global-map "C-x C-0" #'my/$-reset))
-
-;;; Calculator
-(p@ckage calculator
-  (keymap-set global-map "<XF86Calculator>" #'calculator))
 
 ;;; Rainbow
 (p@ckage rainbow-mode
@@ -582,23 +539,6 @@
   ;; TODO keybindings
   )
 
-;;; REST Client
-(p@ckage restclient
-  ;;;; Build
-  ~(straight-use-package '$)
-  ~^
-
-  ;;;; Auto mode
-  (add-to-list 'auto-mode-alist (cons "\\.http\\'" @'$))
-
-  @$-mode)
-
-;;; Text
-(p@ckage text
-  ;;;; Auto mode
-  ;; Try Text mode for files with all-uppercase filenames:
-  (add-to-list 'auto-mode-alist (cons "\\(/\\|\\`\\)[A-Z]+\\'" #'$-mode) :append))
-
 ;;; LS Lisp
 (p@ckage ls-lisp
   !^
@@ -620,6 +560,813 @@
         directory-listing-before-filename-regexp (format "\\(?7:%s\\) " my/$-time-regexp))
   (defvar dired-hacks-datetime-regexp)
   !(setq dired-hacks-datetime-regexp my/ls-lisp-time-regexp))
+
+;;; Ispell
+(p@ckage ispell
+  ~^
+
+  (setq $-program-name (cond ((executable-find "aspell")
+                              "aspell")
+                             ((executable-find "hunspell")
+                              "hunspell")
+                             ((executable-find "ispell")
+                              "ispell"))))
+
+;;; Flyspell
+(p@ckage flyspell
+  ;;;; Enable
+  ;;;;; Programming modes
+  (add-hook 'prog-mode-hook #'$-prog-mode)
+  ;;;;; Text modes
+  (add-hook 'text-mode-hook #'$-mode))
+
+;;; Form Feed
+(p@ckage form-feed
+  ;;;; Build
+  ~(straight-use-package '($ :type git :host github :repo "emacsmirror/form-feed"))
+
+  ;;;; Enable
+  ;;;;; Compilation
+  (add-hook 'compilation-mode-hook @'$-mode)
+  ;;;;; Programming modes
+  (add-hook 'prog-mode-hook @'$-mode)
+  ;;;;; Text modes
+  (add-hook 'text-mode-hook @'$-mode)
+  ;;;;; Help
+  (add-hook 'help-mode-hook @'$-mode))
+
+;;; Battery
+(p@ckage battery
+  ~^
+
+  ;;;; Limit
+  (setq $-mode-line-limit 1.0e+INF)
+
+  ;;;; Format
+  (setq $-mode-line-format " %p%% ")
+
+  ;;;; Enable
+  (display-$-mode))
+
+;;; VC
+(p@ckage vc
+  ;;;; Backup files
+  ;; Backup files are stored in .emacs.d, not in the original directory, so make backups of files even under version control:
+  (setq $-make-backup-files t)
+
+  ;;;; Follow symbolic links
+  (setq $-follow-symlinks t))
+
+;;; Expand Region
+(p@ckage expand-region
+  ;;;; Build
+  ~(straight-use-package '$)
+  ~^
+
+  ;;;; Fast keys
+  ;; Disable:
+  (setq $-fast-keys-enabled nil)
+
+  ;;;; Expand/contract
+  (with-eval-after-load 'xah-fly-keys
+    (keymap-set xah-fly-command-map "8" @'er/$)
+    (keymap-set xah-fly-command-map "*" @'er/contract-region)))
+
+;;; Multiple Cursors
+;; TODO does not work with symb0l yet -- unread-command-events issue?
+(p@ckage multiple-cursors
+  ;;;; Build
+  ~(straight-use-package '$)
+  ~^
+
+  ;;;; Run for all
+  (setq mc/always-run-for-all t)
+
+  ;;;; Rectangular region
+  (p@ckage rectangular-region-mode
+    ;;;;; Keybindings
+    (keymap-set global-map "C-x SPC" @'set-rectangular-region-anchor)))
+
+;;; Ivy
+;; TODO make fonts consistent (current match highlights whole line, commands shown in different color but not highlighted, count function keeps spacing consistent, orderless matches use normal fonts, match required font consistency, counsel-find-file uses dired fonts)
+;; TODO make `ivy-completion-in-region' use `window-text-pixel-size' to adjust placement of overlay
+(p@ckage ivy
+  ;;;; Build
+  ~(straight-use-package '$)
+  !^
+
+  ;;;; Mark
+  (setq ivy-mark-prefix "")
+  ;;;;; Mark
+  !(defun my/$-mark ()
+     (interactive)
+     (let ((current (ivy-state-current ivy-last)))
+       (unless (member current ivy-marked-candidates)
+         (push current ivy-marked-candidates)))
+     (ivy-next-line))
+  (keymap-set $-minibuffer-map "C->" #'my/$-mark)
+  ;;;;; Unmark
+  !(defun my/$-unmark ()
+     (interactive)
+     (let ((current (ivy-state-current ivy-last)))
+       (setq ivy-marked-candidates (delete current ivy-marked-candidates)))
+     (ivy-next-line))
+  (keymap-set $-minibuffer-map "C-<" #'my/$-unmark)
+  ;;;;; Unmark backward
+  !(defun my/$-unmark-backward ()
+     (interactive)
+     (ivy-previous-line)
+     (ivy--exhibit)
+     (let ((current (ivy-state-current ivy-last)))
+       (setq ivy-marked-candidates (delete current ivy-marked-candidates))))
+  (keymap-set $-minibuffer-map "C-<backspace>" #'my/$-unmark-backward)
+  ;;;;; Toggle marks
+  !(defun my/$-toggle-marks ()
+     (interactive)
+     (let ((new-candidates (cons nil ivy-marked-candidates))
+           current-candidates
+           found)
+       (dolist (candidate ivy--old-cands)
+         (setq current-candidates new-candidates
+               found nil)
+         (while (and (cdr current-candidates)
+                     (not found))
+           (when (equal (cadr current-candidates) candidate)
+             (setcdr current-candidates (cddr current-candidates))
+             (setq found t))
+           (setq current-candidates (cdr current-candidates)))
+         (unless found
+           (push candidate (cdr new-candidates))))
+       (setq ivy-marked-candidates (cdr new-candidates))))
+  (keymap-set $-minibuffer-map "C-M->" #'my/$-toggle-marks)
+
+  ;;;; Count format
+  (setq ivy-count-format "[%d/%d] ")
+
+  ;;;; Ignore order
+  (setq $-re-builders-alist '((t . ivy--regex-ignore-order)))
+
+  ;;;; Wrap
+  (setq ivy-wrap t)
+
+  ;;;; Delete
+  (setq ivy-on-del-error-function #'ignore)
+
+  ;;;; Done
+  (keymap-set $-minibuffer-map "M-RET" #'$-immediate-done)
+
+  ;;;; Enable
+  ($-mode)
+
+  ;;;; Counsel
+  ;; TODO write equivalent of consult-grep
+  (p@ckage counsel
+    ;;;;; Build
+    ~(straight-use-package '$)
+    !^
+
+    ;;;;; Outline
+    (setq $-outline-face-style 'org)
+    ;;;;;; Emacs Lisp
+    ;; Reset to defaults:
+    (setq $-outline-settings (assq-delete-all 'emacs-lisp-mode $-outline-settings))
+    ;;;;;; Org
+    ;;;;;;; Todo
+    (setq $-org-headline-display-todo t)
+
+    ;;;;; Find file
+    ;; Hide dotfiles:
+    (setq $-find-file-ignore-regexp "\\`\\.")
+
+    ;;;;;; Keybindings
+    (keymap-set $-find-file-map "DEL" #'ivy-backward-delete-char) ; Necessary for some reason.
+
+    ;;;;; Enable
+    ($-mode)
+
+    ;;;;; Keybindings
+    (keymap-set global-map "C-c j" #'$-outline)
+    (keymap-set global-map "C-x b" @'$-switch-buffer))
+
+  ;;;; Initial input
+  ;; None:
+  (setq $-initial-inputs-alist nil))
+
+;;; Isearch
+(p@ckage isearch
+  ;;;; Count matches
+  (setq $-lazy-count t
+        $-regexp-lax-whitespace t
+        search-whitespace-regexp (rx (minimal-match (0+ not-newline))))
+
+  ;;;; Keybindings
+  ;;;;; Regular expressions
+  (keymap-global-set "<remap> <isearch-forward>"  #'$-forward-regexp)
+  (keymap-global-set "<remap> <isearch-backward>" #'$-backward-regexp))
+
+;;; Isearch MB
+;; TODO switch to phi-search entirely
+(p@ckage isearch-mb
+  ;;;; Build
+  ~(straight-use-package '$)
+  !^
+
+  ;;;; Keybindings
+  ;;;;; Movement
+  _(keymap-set $-minibuffer-map "<remap> <next-line>" #'isearch-repeat-forward)
+  _(keymap-set $-minibuffer-map "<remap> <previous-line>" #'isearch-repeat-backward)
+  _(keymap-set $-minibuffer-map "<remap> <beginning-of-buffer>" #'isearch-beginning-of-buffer)
+  _(keymap-set $-minibuffer-map "<remap> <end-of-buffer>" #'isearch-end-of-buffer)
+
+  ;;;; Enable
+  ($-mode))
+
+;;; Semantic
+(p@ckage semantic)
+
+;;; Smartparens
+;; TODO set appropriate xah-fly-keys remappings and make it act like paredit
+;; TODO switch to paredit for lisp
+(p@ckage smartparens
+  ;;;; Build
+  ~(straight-use-package '$)
+  !^
+
+  ;;;; Default config
+  (require 'smartparens-config)
+
+  ;;;; Enable
+  ($-global-strict-mode)
+
+  ;;;; Keybindings
+  (keymap-set smartparens-mode-map "C-M-b" #'sp-backward-sexp)
+  (keymap-set smartparens-mode-map "C-M-a" #'sp-backward-down-sexp)
+  (keymap-set smartparens-mode-map "C-M-u" #'sp-backward-up-sexp)
+  (keymap-set smartparens-mode-map "C-S-d" #'sp-beginning-of-sexp)
+  (keymap-set smartparens-mode-map "C-M-d" #'sp-down-sexp)
+  (keymap-set smartparens-mode-map "C-S-a" #'sp-end-of-sexp)
+  (keymap-set smartparens-mode-map "C-M-f" #'sp-forward-sexp)
+  (keymap-set smartparens-mode-map "C-M-n" #'sp-next-sexp)
+  (keymap-set smartparens-mode-map "C-M-p" #'sp-previous-sexp)
+  (keymap-set smartparens-mode-map "C-M-e" #'sp-up-sexp))
+
+;;; Eval Expression
+(p@ckage eval-expression
+  ;;;; Eval expression
+  ;;;;; Smartparens
+  (add-hook '$-minibuffer-setup-hook #'smartparens-strict-mode)
+  ;;;;;; Lisp pairs
+  !(defun my/$-sp-local-pairs ()
+     (sp-update-local-pairs '(:open "'" :close nil :actions nil)))
+  (add-hook '$-minibuffer-setup-hook #'my/$-sp-local-pairs))
+
+;;; Show Paren
+(p@ckage show-paren
+  !(require 'paren)
+
+  ;;;; Delay
+  (setq $-delay 0)
+
+  ;;;; Enable
+  ($-mode)
+
+  !(defun my/show-paren-data-function (oldfun &rest args)
+     ""
+     (if (looking-at-p (rx (syntax close-parenthesis)))
+         (save-excursion
+           (forward-char 1)
+           (apply oldfun args))
+       (apply oldfun args)))
+  (add-function :around show-paren-data-function #'my/show-paren-data-function))
+
+;;; Smart Quotes
+(p@ckage smart-quotes
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  ;;;; Disable
+  ;;;;; TeX
+  (add-hook 'tex-mode-hook @'turn-off-smart-quotes)
+  (add-hook 'TeX-mode-hook @'turn-off-smart-quotes)
+  ;;;;; Org source blocks
+  !(defun my/org-in-src-block-p (&rest _ignored)
+     (when (and (derived-mode-p 'org-mode)
+                (org-in-src-block-p))
+       (self-insert-command 1)
+       t))
+  _(advice-add 'smart-quotes-insert-single :before-until #'my/org-in-src-block-p)
+  _(advice-add 'smart-quotes-insert-double :before-until #'my/org-in-src-block-p)
+
+  ;;;; Enable
+  ;;;;; Text modes
+  (add-hook 'text-mode-hook @'turn-on-smart-quotes))
+
+;;; Undo Tree
+(p@ckage undo-tree
+  ;;;; Build
+  ~(straight-use-package '$)
+  !^
+
+  ;;;; Timestamps
+  (setq $-visualizer-timestamps t)
+
+  ;;;; Background
+  !(defun my/$-set-background ()
+     (face-remap-add-relative 'default 'my/$/background)
+     (face-remap-add-relative 'fringe 'my/$/background))
+  (add-hook '$-visualizer-mode-hook #'my/$-set-background)
+
+  ;;;; Auto-save
+  ;; Disable:
+  (setq $-auto-save-history nil)
+
+  ;;;; Keybindings
+  (keymap-set $-visualizer-mode-map "<remap> <keyboard-quit>" #'$-visualizer-abort)
+  (keymap-set $-visualizer-mode-map "RET" #'$-visualizer-quit)
+
+  ;;;; Enable
+  (global-$-mode))
+
+;;; NNReddit
+(p@ckage nnreddit
+  ;;;; Build
+  ~(straight-use-package '($ :type git :host github :repo "paul-issartel/nnreddit")))
+
+;;; Transient
+(p@ckage transient
+  ;;;; Build
+  ~(require '$ nil :noerror)
+
+  ;;;; History
+  ;;;;; Disable
+  (setq $-save-history nil)
+
+  ;;;; Variable pitch
+  (setq $-align-variable-pitch t)
+
+  ;;;; Default level
+  ;; Show everything:
+  (setq $-default-level 7))
+
+;;; Perspective
+(p@ckage perspective
+  ;;;; Build
+  ~(straight-use-package '$))
+
+;;; WGrep
+(p@ckage wgrep
+  ;;;; Build
+  ~(straight-use-package '$))
+
+;;; Whitespace
+(p@ckage whitespace
+  ~^
+
+  ;;;; Display
+  (setq whitespace-display-mappings '((space-mark ?\s
+                                                  [?·]
+                                                  [?.])
+                                      (space-mark ? 
+                                                  [?¤]
+                                                  [?_])
+                                      (newline-mark ?\C-j
+                                                    [?¶ ?\C-j]
+                                                    [?$ ?\C-j])
+                                      (tab-mark ?\C-i
+                                                [?\s ?→ ?\C-i]
+                                                [?\s ?» ?\C-i]
+                                                [?\\    ?\C-i]))))
+
+;;; Outline Minor Faces
+(p@ckage outline-minor-faces
+  ;;;; Build
+  ~(straight-use-package '$)
+  ~^
+
+  ;;;; Enable
+  ;;;;; Outline Minor
+  (add-hook 'outline-minor-mode-hook @'$-mode))
+
+;;; SQLUp
+(p@ckage sqlup-mode
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  ;;;; Enable
+  ;;;;; SQL
+  (add-hook 'sql-mode-hook @'sqlup-mode)
+  ;;;;; SQLi
+  (add-hook 'sql-interactive-mode-hook @'sqlup-mode))
+
+;;; ANSI Color
+(p@ckage ansi-color
+  ~^
+
+  ;;;; Compile
+  (add-hook 'compilation-filter-hook @'$-compilation-filter))
+
+;;; Flycheck
+(p@ckage flycheck
+  ;;;; Build
+  ~(straight-use-package '$)
+  !^
+
+  (setq $-checkers '(rust-cargo)
+        $-display-errors-delay 0.1
+        $-rust-check-tests nil)
+  (setq-default $-rust-crate-type nil)
+
+  (global-$-mode))
+
+;;; Macrostep
+(p@ckage macrostep
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  ;; TODO setup
+  )
+
+;;; Diff HL
+(p@ckage diff-hl
+  ;;;; Build
+  ~(straight-use-package '$)
+  !^
+
+  ;;;; Enable
+  (global-$-mode)
+
+  ;;;; Flydiff
+  !(require '$-flydiff)
+  ($-flydiff-mode)
+
+  ;;;; Bitmap
+  (define-fringe-bitmap 'my/$-bmp-delete
+    (make-vector 2 #b11111111)
+    nil nil
+    'top)
+  (define-fringe-bitmap 'my/$-bmp-middle
+    (make-vector 1 #b00000111)
+    nil nil
+    '(top :periodic))
+  !(defun my/$-fringe-bmp (type _pos)
+     (if (eq type 'delete)
+         'my/$-bmp-delete
+       'my/$-bmp-middle))
+  (setq $-fringe-bmp-function #'my/$-fringe-bmp
+        $-draw-borders nil)
+
+  ;;;; Magit
+  (add-hook 'magit-post-refresh-hook #'$-magit-post-refresh))
+
+;;; Pwdgen
+(p@ckage pwdgen
+  ;;;; Build
+  ~(straight-use-package '($ :type git :host github :repo "wi11dey/pwdgen.el"))
+
+  (with-eval-after-load 'auth-source
+    (keymap-set read-passwd-map "TAB" @'$-minibuffer))
+
+  @$)
+
+;;; Variable Pitch Table
+(p@ckage vpt
+  ;;;; Build
+  ~(straight-use-package '($ :type git :host github :repo "larsmagne/vpt.el")))
+
+;;; URL
+(p@ckage url
+  ;;;; Cookies
+  (p@ckage $-cookie
+    ~^
+
+    (setq $-confirmation t
+          $-save-interval nil
+          ;; Reject all cookies for now:
+          $-untrusted-urls '(".*"))))
+
+;;; SHR
+(p@ckage shr
+  ~^
+
+  ;;;; Maximum width
+  (setq $-max-width nil)
+
+  ;;;; Inline images
+  ;; TODO upstream using customizable variable to determine when to (insert "\n")
+  ;; Patch the following functions to avoid placing images on their own line when not needed:
+  _(defun shr-insert (text)
+     (when (and (not (bolp))
+                (get-text-property (1- (point)) 'image-url))
+       (insert " "))
+     (cond
+      ((eq shr-folding-mode 'none)
+       (let ((start (point)))
+         (insert text)
+         (save-restriction
+           (narrow-to-region start (point))
+           (shr--translate-insertion-chars)
+           (goto-char (point-max)))))
+      (t
+       (let ((font-start (point)))
+         (when (and (string-match-p "\\`[ \t\n\r]" text)
+                    (not (bolp))
+                    (not (eq (char-after (1- (point))) ? )))
+           (insert " "))
+         (let ((start (point))
+               (bolp (bolp)))
+           (insert text)
+           (save-restriction
+             (narrow-to-region start (point))
+             (goto-char start)
+             (when (looking-at "[ \t\n\r]+")
+               (replace-match "" t t))
+             (while (re-search-forward "[\t\n\r]+" nil t)
+               (replace-match " " t t))
+             (goto-char start)
+             (while (re-search-forward "  +" nil t)
+               (replace-match " " t t))
+             (shr--translate-insertion-chars)
+             (goto-char (point-max)))
+           ;; We may have removed everything we inserted if it was just
+           ;; spaces.
+           (unless (= font-start (point))
+             ;; Mark all lines that should possibly be folded afterwards.
+             (when bolp
+               (shr-mark-fill start))
+             (when shr-use-fonts
+               (put-text-property font-start (point)
+                                  'face
+                                  (or shr-current-font 'shr-text)))))))))
+  _(defun shr-tag-img (dom &optional url)
+     (when (or url
+               (and dom
+                    (or (> (length (dom-attr dom 'src)) 0)
+                        (> (length (dom-attr dom 'srcset)) 0))))
+       (let ((alt (dom-attr dom 'alt))
+             (width (shr-string-number (dom-attr dom 'width)))
+             (height (shr-string-number (dom-attr dom 'height)))
+             (url (shr-expand-url (or url (shr--preferred-image dom)))))
+         (let ((start (point-marker)))
+           (when (zerop (length alt))
+             (setq alt "*"))
+           (cond
+            ((null url)
+             ;; After further expansion, there turned out to be no valid
+             ;; src in the img after all.
+             )
+            ((or (member (dom-attr dom 'height) '("0" "1"))
+                 (member (dom-attr dom 'width) '("0" "1")))
+             ;; Ignore zero-sized or single-pixel images.
+             )
+            ((and (not shr-inhibit-images)
+                  (string-match "\\`data:" url))
+             (let ((image (shr-image-from-data (substring url (match-end 0)))))
+               (if image
+                   (funcall shr-put-image-function image alt
+                            (list :width width :height height))
+                 (insert alt))))
+            ((and (not shr-inhibit-images)
+                  (string-match "\\`cid:" url))
+             (let ((url (substring url (match-end 0)))
+                   image)
+               (if (or (not shr-content-function)
+                       (not (setq image (funcall shr-content-function url))))
+                   (insert alt)
+                 (funcall shr-put-image-function image alt
+                          (list :width width :height height)))))
+            ((or shr-inhibit-images
+                 (shr-image-blocked-p url))
+             (setq shr-start (point))
+             (shr-insert alt))
+            ((and (not shr-ignore-cache)
+                  (url-is-cached url))
+             (funcall shr-put-image-function (shr-get-image-data url) alt
+                      (list :width width :height height)))
+            (t
+             (when (and shr-ignore-cache
+                        (url-is-cached url))
+               (let ((file (url-cache-create-filename url)))
+                 (when (file-exists-p file)
+                   (delete-file file))))
+             (when (image-type-available-p 'svg)
+               (insert-image
+                (shr-make-placeholder-image dom)
+                (or alt "")))
+             (insert " ")
+             (url-queue-retrieve
+              url #'shr-image-fetched
+              (list (current-buffer) start (set-marker (make-marker) (point))
+                    (list :width width :height height))
+              t
+              (not (shr--use-cookies-p url shr-base)))))
+           (when (zerop shr-table-depth) ;; We are not in a table.
+             (put-text-property start (point) 'keymap shr-image-map)
+             (put-text-property start (point) 'shr-alt alt)
+             (put-text-property start (point) 'image-url url)
+             (put-text-property start (point) 'image-displayer
+                                (shr-image-displayer shr-content-function))
+             (put-text-property start (point) 'help-echo
+                                (shr-fill-text
+                                 (or (dom-attr dom 'title) alt)))))))))
+
+;;; View
+(p@ckage view
+  ~^
+
+  ;;;; Disable
+  (setq $-mode-map nil))
+
+;;; DelSel
+(p@ckage delsel
+  ;;;; Temporary region
+  (setq delete-selection-temporary-region 'selection))
+
+;;; Sysyphus
+(p@ckage sysyphus
+  ;;;; Build
+  ~(straight-use-package '($ :type git :host github :repo "wi11dey/sysyphus.el"))
+
+  ;;;; Keybindings
+  (global-set-key [XF86PowerOff] @'$-sleep)
+  (global-set-key [XF86Sleep] @'$-sleep)
+  (global-set-key [XF86MonBrightnessUp]   @'$-brightness-up)
+  (global-set-key [XF86MonBrightnessDown] @'$-brightness-down))
+
+;;; Warnings
+(p@ckage warnings
+  ;;;; Suppressed
+  ;;;;; Compilation
+  ;; Don't popup compilation warnings (they will still be logged):
+  (add-to-list 'warning-suppress-types '(comp)))
+
+;;; Comp
+(p@ckage comp
+  ;;;; Speed
+  !(setq native-$-speed 3))
+
+;;; TOTP
+(p@ckage totp
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  @totp)
+
+;;; Xref
+(p@ckage xref
+  ;;;; Completing read
+  ;; Select definitions from minibuffer rather than real buffer:
+  (setq $-show-definitions-function #'$-show-definitions-completing-read)
+
+  (keymap-global-set "C-M-?" #'$-find-references-and-replace))
+
+;;; Dumb Jump
+(p@ckage dumb-jump
+  ;;;; Build
+  ~(straight-use-package '$)
+  ~^
+
+  ;;;; Searcher
+  ;;;;; macOS
+  ;; git grep -E is not POSIX-compliant on macOS; use BSD POSIX grep there instead:
+  (when (eq system-type 'darwin)
+    (setq $-force-searcher 'grep))
+
+  ;;;; Xref
+  (add-hook 'xref-backend-functions @'$-xref-activate))
+
+;;; XWWP
+(p@ckage xwwp
+  ;;;; Build
+  ~(straight-use-package '$))
+
+;;; Avy
+(p@ckage avy
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  ;;;; Keybindings
+  (keymap-global-set "C-j" @'$-goto-char))
+
+;;; Jimport
+(p@ckage jimport
+  ;;;; Build
+  ~(straight-use-package '($ :type git :host github :repo "wi11dey/jimport"))
+  !^
+
+  ;;;; Enable
+  ($-mode))
+
+;;; Palantir Java Style
+(p@ckage palantir-java-style
+  ;;;; Build
+  ~(straight-use-package '($ :type git :host github :repo "wi11dey/palantir-java-style"))
+
+  ;;;; Enable
+  !^)
+
+;;; Async
+(p@ckage async
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  ;;;; Bytecomp
+  (p@ckage $-bytecomp
+    !^
+
+    ;;;;; Enable
+    ($-package-mode)))
+
+;;; Project
+(p@ckage project
+  ;;;; History
+  ;;;;; Disable
+  (setq $--list nil)
+  _(advice-add #'$--read-project-list  :override #'ignore)
+  _(advice-add #'$--write-project-list :override #'ignore))
+
+;;; TRAMP
+(p@ckage tramp
+  ;;;; History
+  ;;;;; Disable
+  (setq $-persistency-file-name nil))
+
+;;; HL Todo
+(p@ckage hl-todo
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  ;; TODO setup
+  )
+
+;;; Valign
+(p@ckage valign
+  ;;;; Build
+  ~(straight-use-package '($ :type git :host github :repo "casouri/valign"))
+
+  ;; TODO setup
+  )
+
+;;; Major modes below ;;;
+
+;;; Minibuffer
+(p@ckage minibuffer
+  ;;;; Variable Pitch
+  (add-hook '$-inactive-mode-hook #'variable-pitch-mode))
+
+;;; AUCTeX
+(p@ckage auctex
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  (p@ckage tex
+    ~^
+
+    ;;;; Enable
+    (require '$-site)
+
+    ;;;; Font lock
+    (p@ckage $-font
+      ;; Use built-in `tex-mode' syntax highlighting, which highlights all control sequences.
+      (setq TeX-install-font-lock @'$-setup))
+
+    ;;;; Engines
+    ;;;;; OpTeX
+    (setq TeX-engine-alist '((optex "OpTeX" "luatex -fmt optex" "" "")))
+
+    ;;;; Viewer
+    (setq TeX-view-program-selection '((output-pdf "PDF Tools")))
+
+    ;;;; Revert buffer
+    (add-hook 'TeX-after-compilation-finished-functions @'TeX-revert-document-buffer)
+    ;; FIXME upstream this in function itself, it is a bug to not run `TeX-after-compilation-finished-functions' for TeX
+    !(defun my/TeX-run-after-compilation-finished-functions (_process _name)
+       (unless (TeX-error-report-has-errors-p)
+         (run-hook-with-args 'TeX-after-compilation-finished-functions
+                             (with-current-buffer TeX-command-buffer
+                               (expand-file-name
+                                (TeX-active-master (TeX-output-extension)))))))
+    (advice-add @'TeX-TeX-sentinel :after #'my/TeX-run-after-compilation-finished-functions)))
+
+;;; Calculator
+(p@ckage calculator
+  (keymap-set global-map "<XF86Calculator>" #'calculator))
+
+;;; REST Client
+(p@ckage restclient
+  ;;;; Build
+  ~(straight-use-package '$)
+  ~^
+
+  ;;;; Auto mode
+  (add-to-list 'auto-mode-alist (cons "\\.http\\'" @'$))
+
+  @$-mode)
+
+;;; Text
+(p@ckage text
+  ;;;; Auto mode
+  ;; Try Text mode for files with all-uppercase filenames:
+  (add-to-list 'auto-mode-alist (cons "\\(/\\|\\`\\)[A-Z]+\\'" #'$-mode) :append))
 
 ;;; Dired
 (p@ckage dired
@@ -955,40 +1702,6 @@ See also Info node `(eshell)Top'."
   ;;;; Enable
   ($-enable))
 
-;;; Ispell
-(p@ckage ispell
-  ~^
-
-  (setq $-program-name (cond ((executable-find "aspell")
-                              "aspell")
-                             ((executable-find "hunspell")
-                              "hunspell")
-                             ((executable-find "ispell")
-                              "ispell"))))
-
-;;; Flyspell
-(p@ckage flyspell
-  ;;;; Enable
-  ;;;;; Programming modes
-  (add-hook 'prog-mode-hook #'$-prog-mode)
-  ;;;;; Text modes
-  (add-hook 'text-mode-hook #'$-mode))
-
-;;; Form Feed
-(p@ckage form-feed
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "emacsmirror/form-feed"))
-
-  ;;;; Enable
-  ;;;;; Compilation
-  (add-hook 'compilation-mode-hook @'$-mode)
-  ;;;;; Programming modes
-  (add-hook 'prog-mode-hook @'$-mode)
-  ;;;;; Text modes
-  (add-hook 'text-mode-hook @'$-mode)
-  ;;;;; Help
-  (add-hook 'help-mode-hook @'$-mode))
-
 ;;; Free Keys
 (p@ckage free-keys
   ;;;; Build
@@ -996,19 +1709,6 @@ See also Info node `(eshell)Top'."
   ~^
 
   @$)
-
-;;; Battery
-(p@ckage battery
-  ~^
-
-  ;;;; Limit
-  (setq $-mode-line-limit 1.0e+INF)
-
-  ;;;; Format
-  (setq $-mode-line-format " %p%% ")
-
-  ;;;; Enable
-  (display-$-mode))
 
 ;;; Ibuffer
 (p@ckage ibuffer
@@ -1019,218 +1719,6 @@ See also Info node `(eshell)Top'."
 
   ;;;; Keybindings
   (keymap-set global-map "C-x C-b" #'ibuffer))
-
-;;; VC
-(p@ckage vc
-  ;;;; Backup files
-  ;; Backup files are stored in .emacs.d, not in the original directory, so make backups of files even under version control:
-  (setq $-make-backup-files t)
-
-  ;;;; Follow symbolic links
-  (setq $-follow-symlinks t))
-
-;;; Expand Region
-(p@ckage expand-region
-  ;;;; Build
-  ~(straight-use-package '$)
-  ~^
-
-  ;;;; Fast keys
-  ;; Disable:
-  (setq $-fast-keys-enabled nil)
-
-  ;;;; Expand/contract
-  (with-eval-after-load 'xah-fly-keys
-    (keymap-set xah-fly-command-map "8" @'er/$)
-    (keymap-set xah-fly-command-map "*" @'er/contract-region)))
-
-;;; Multiple Cursors
-;; TODO does not work with symb0l yet -- unread-command-events issue?
-(p@ckage multiple-cursors
-  ;;;; Build
-  ~(straight-use-package '$)
-  ~^
-
-  ;;;; Run for all
-  (setq mc/always-run-for-all t)
-
-  ;;;; Rectangular region
-  (p@ckage rectangular-region-mode
-    ;;;;; Keybindings
-    (keymap-set global-map "C-x SPC" @'set-rectangular-region-anchor)))
-
-;;; Ivy
-;; TODO make fonts consistent (current match highlights whole line, commands shown in different color but not highlighted, count function keeps spacing consistent, orderless matches use normal fonts, match required font consistency, counsel-find-file uses dired fonts)
-;; TODO make `ivy-completion-in-region' use `window-text-pixel-size' to adjust placement of overlay
-(p@ckage ivy
-  ;;;; Build
-  ~(straight-use-package '$)
-  !^
-
-  ;;;; Mark
-  (setq ivy-mark-prefix "")
-  ;;;;; Mark
-  !(defun my/$-mark ()
-     (interactive)
-     (let ((current (ivy-state-current ivy-last)))
-       (unless (member current ivy-marked-candidates)
-         (push current ivy-marked-candidates)))
-     (ivy-next-line))
-  (keymap-set $-minibuffer-map "C->" #'my/$-mark)
-  ;;;;; Unmark
-  !(defun my/$-unmark ()
-     (interactive)
-     (let ((current (ivy-state-current ivy-last)))
-       (setq ivy-marked-candidates (delete current ivy-marked-candidates)))
-     (ivy-next-line))
-  (keymap-set $-minibuffer-map "C-<" #'my/$-unmark)
-  ;;;;; Unmark backward
-  !(defun my/$-unmark-backward ()
-     (interactive)
-     (ivy-previous-line)
-     (ivy--exhibit)
-     (let ((current (ivy-state-current ivy-last)))
-       (setq ivy-marked-candidates (delete current ivy-marked-candidates))))
-  (keymap-set $-minibuffer-map "C-<backspace>" #'my/$-unmark-backward)
-  ;;;;; Toggle marks
-  !(defun my/$-toggle-marks ()
-     (interactive)
-     (let ((new-candidates (cons nil ivy-marked-candidates))
-           current-candidates
-           found)
-       (dolist (candidate ivy--old-cands)
-         (setq current-candidates new-candidates
-               found nil)
-         (while (and (cdr current-candidates)
-                     (not found))
-           (when (equal (cadr current-candidates) candidate)
-             (setcdr current-candidates (cddr current-candidates))
-             (setq found t))
-           (setq current-candidates (cdr current-candidates)))
-         (unless found
-           (push candidate (cdr new-candidates))))
-       (setq ivy-marked-candidates (cdr new-candidates))))
-  (keymap-set $-minibuffer-map "C-M->" #'my/$-toggle-marks)
-
-  ;;;; Count format
-  (setq ivy-count-format "[%d/%d] ")
-
-  ;;;; Ignore order
-  (setq $-re-builders-alist '((t . ivy--regex-ignore-order)))
-
-  ;;;; Wrap
-  (setq ivy-wrap t)
-
-  ;;;; Delete
-  (setq ivy-on-del-error-function #'ignore)
-
-  ;;;; Done
-  (keymap-set $-minibuffer-map "M-RET" #'$-immediate-done)
-
-  ;;;; Enable
-  ($-mode)
-
-  ;;;; Counsel
-  ;; TODO write equivalent of consult-grep
-  (p@ckage counsel
-    ;;;;; Build
-    ~(straight-use-package '$)
-    !^
-
-    ;;;;; Outline
-    (setq $-outline-face-style 'org)
-    ;;;;;; Emacs Lisp
-    ;; Reset to defaults:
-    (setq $-outline-settings (assq-delete-all 'emacs-lisp-mode $-outline-settings))
-    ;;;;;; Org
-    ;;;;;;; Todo
-    (setq $-org-headline-display-todo t)
-
-    ;;;;; Find file
-    ;; Hide dotfiles:
-    (setq $-find-file-ignore-regexp "\\`\\.")
-
-    ;;;;;; Keybindings
-    (keymap-set $-find-file-map "DEL" #'ivy-backward-delete-char) ; Necessary for some reason.
-
-    ;;;;; Enable
-    ($-mode)
-
-    ;;;;; Keybindings
-    (keymap-set global-map "C-c j" #'$-outline)
-    (keymap-set global-map "C-x b" @'$-switch-buffer))
-
-  ;;;; Initial input
-  ;; None:
-  (setq $-initial-inputs-alist nil))
-
-;;; Isearch
-(p@ckage isearch
-  ;;;; Count matches
-  (setq $-lazy-count t
-        $-regexp-lax-whitespace t
-        search-whitespace-regexp (rx (minimal-match (0+ not-newline))))
-
-  ;;;; Keybindings
-  ;;;;; Regular expressions
-  (keymap-global-set "<remap> <isearch-forward>"  #'$-forward-regexp)
-  (keymap-global-set "<remap> <isearch-backward>" #'$-backward-regexp))
-
-;;; Isearch MB
-;; TODO switch to phi-search entirely
-(p@ckage isearch-mb
-  ;;;; Build
-  ~(straight-use-package '$)
-  !^
-
-  ;;;; Keybindings
-  ;;;;; Movement
-  _(keymap-set $-minibuffer-map "<remap> <next-line>" #'isearch-repeat-forward)
-  _(keymap-set $-minibuffer-map "<remap> <previous-line>" #'isearch-repeat-backward)
-  _(keymap-set $-minibuffer-map "<remap> <beginning-of-buffer>" #'isearch-beginning-of-buffer)
-  _(keymap-set $-minibuffer-map "<remap> <end-of-buffer>" #'isearch-end-of-buffer)
-
-  ;;;; Enable
-  ($-mode))
-
-;;; Semantic
-(p@ckage semantic)
-
-;;; Smartparens
-;; TODO set appropriate xah-fly-keys remappings and make it act like paredit
-;; TODO switch to paredit for lisp
-(p@ckage smartparens
-  ;;;; Build
-  ~(straight-use-package '$)
-  !^
-
-  ;;;; Default config
-  (require 'smartparens-config)
-
-  ;;;; Enable
-  ($-global-strict-mode)
-
-  ;;;; Keybindings
-  (keymap-set smartparens-mode-map "C-M-b" #'sp-backward-sexp)
-  (keymap-set smartparens-mode-map "C-M-a" #'sp-backward-down-sexp)
-  (keymap-set smartparens-mode-map "C-M-u" #'sp-backward-up-sexp)
-  (keymap-set smartparens-mode-map "C-S-d" #'sp-beginning-of-sexp)
-  (keymap-set smartparens-mode-map "C-M-d" #'sp-down-sexp)
-  (keymap-set smartparens-mode-map "C-S-a" #'sp-end-of-sexp)
-  (keymap-set smartparens-mode-map "C-M-f" #'sp-forward-sexp)
-  (keymap-set smartparens-mode-map "C-M-n" #'sp-next-sexp)
-  (keymap-set smartparens-mode-map "C-M-p" #'sp-previous-sexp)
-  (keymap-set smartparens-mode-map "C-M-e" #'sp-up-sexp))
-
-;;; Eval Expression
-(p@ckage eval-expression
-  ;;;; Eval expression
-  ;;;;; Smartparens
-  (add-hook '$-minibuffer-setup-hook #'smartparens-strict-mode)
-  ;;;;;; Lisp pairs
-  !(defun my/$-sp-local-pairs ()
-     (sp-update-local-pairs '(:open "'" :close nil :actions nil)))
-  (add-hook '$-minibuffer-setup-hook #'my/$-sp-local-pairs))
 
 ;;; Org
 (p@ckage org
@@ -1369,74 +1857,17 @@ See also Info node `(eshell)Top'."
 
     ;; TODO setup, it's the perfect calendar
     )
+
+  ;;;; CalDAV
+  (p@ckage org-caldav
+    ;;;;; Build
+    ~(straight-use-package '$))
+
+  ;;;; EJIRA
+  (p@ckage ejira
+    ;;;;; Build
+    ~(straight-use-package '($ :type git :host github :repo "nyyManni/ejira")))
   )
-
-;;; Show Paren
-(p@ckage show-paren
-  !(require 'paren)
-
-  ;;;; Delay
-  (setq $-delay 0)
-
-  ;;;; Enable
-  ($-mode)
-
-  !(defun my/show-paren-data-function (oldfun &rest args)
-     ""
-     (if (looking-at-p (rx (syntax close-parenthesis)))
-         (save-excursion
-           (forward-char 1)
-           (apply oldfun args))
-       (apply oldfun args)))
-  (add-function :around show-paren-data-function #'my/show-paren-data-function))
-
-;;; Smart Quotes
-(p@ckage smart-quotes
-  ;;;; Build
-  ~(straight-use-package '$)
-
-  ;;;; Disable
-  ;;;;; TeX
-  (add-hook 'tex-mode-hook @'turn-off-smart-quotes)
-  (add-hook 'TeX-mode-hook @'turn-off-smart-quotes)
-  ;;;;; Org source blocks
-  !(defun my/org-in-src-block-p (&rest _ignored)
-     (when (and (derived-mode-p 'org-mode)
-                (org-in-src-block-p))
-       (self-insert-command 1)
-       t))
-  _(advice-add 'smart-quotes-insert-single :before-until #'my/org-in-src-block-p)
-  _(advice-add 'smart-quotes-insert-double :before-until #'my/org-in-src-block-p)
-
-  ;;;; Enable
-  ;;;;; Text modes
-  (add-hook 'text-mode-hook @'turn-on-smart-quotes))
-
-;;; Undo Tree
-(p@ckage undo-tree
-  ;;;; Build
-  ~(straight-use-package '$)
-  !^
-
-  ;;;; Timestamps
-  (setq $-visualizer-timestamps t)
-
-  ;;;; Background
-  !(defun my/$-set-background ()
-     (face-remap-add-relative 'default 'my/$/background)
-     (face-remap-add-relative 'fringe 'my/$/background))
-  (add-hook '$-visualizer-mode-hook #'my/$-set-background)
-
-  ;;;; Auto-save
-  ;; Disable:
-  (setq $-auto-save-history nil)
-
-  ;;;; Keybindings
-  (keymap-set $-visualizer-mode-map "<remap> <keyboard-quit>" #'$-visualizer-abort)
-  (keymap-set $-visualizer-mode-map "RET" #'$-visualizer-quit)
-
-  ;;;; Enable
-  (global-$-mode))
 
 ;;; WoMan
 (p@ckage woman
@@ -1530,11 +1961,6 @@ See also Info node `(eshell)Top'."
                           (?n . ?♞)
                           (?p . ?♟)))))
 
-;;; NNReddit
-(p@ckage nnreddit
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "paul-issartel/nnreddit")))
-
 ;;; Gnus
 (p@ckage gnus
   ~^
@@ -1609,22 +2035,6 @@ See also Info node `(eshell)Top'."
     ;; TODO setup
     ))
 
-;;; Transient
-(p@ckage transient
-  ;;;; Build
-  ~(require '$ nil :noerror)
-
-  ;;;; History
-  ;;;;; Disable
-  (setq $-save-history nil)
-
-  ;;;; Variable pitch
-  (setq $-align-variable-pitch t)
-
-  ;;;; Default level
-  ;; Show everything:
-  (setq $-default-level 7))
-
 ;;; Markdown
 (p@ckage markdown-mode
   ;;;; Build
@@ -1644,11 +2054,6 @@ See also Info node `(eshell)Top'."
   ;;;; Code lang modes
   ;;;;; Julia
   _(add-to-list 'markdown-code-lang-modes (cons "julia" @'julia-mode)))
-
-;;; Org CalDAV
-(p@ckage org-caldav
-  ;;;; Build
-  ~(straight-use-package '$))
 
 ;;; PDF Tools
 (p@ckage pdf-tools
@@ -1673,11 +2078,6 @@ See also Info node `(eshell)Top'."
        (interactive "@"))
     _(advice-add @'$-popup-context-menu :before #'my/$-popup-context-menu-no-args)))
 
-;;; Perspective
-(p@ckage perspective
-  ;;;; Build
-  ~(straight-use-package '$))
-
 ;;; Grep
 (p@ckage grep
   ~^
@@ -1685,40 +2085,6 @@ See also Info node `(eshell)Top'."
   ;;;; Ignored directories
   _(add-to-list '$-find-ignored-directories "node_modules")
   _(add-to-list '$-find-ignored-directories ".venv"))
-
-;;; WGrep
-(p@ckage wgrep
-  ;;;; Build
-  ~(straight-use-package '$))
-
-;;; Whitespace
-(p@ckage whitespace
-  ~^
-
-  ;;;; Display
-  (setq whitespace-display-mappings '((space-mark ?\s
-                                                  [?·]
-                                                  [?.])
-                                      (space-mark ? 
-                                                  [?¤]
-                                                  [?_])
-                                      (newline-mark ?\C-j
-                                                    [?¶ ?\C-j]
-                                                    [?$ ?\C-j])
-                                      (tab-mark ?\C-i
-                                                [?\s ?→ ?\C-i]
-                                                [?\s ?» ?\C-i]
-                                                [?\\    ?\C-i]))))
-
-;;; Outline Minor Faces
-(p@ckage outline-minor-faces
-  ;;;; Build
-  ~(straight-use-package '$)
-  ~^
-
-  ;;;; Enable
-  ;;;;; Outline Minor
-  (add-hook 'outline-minor-mode-hook @'$-mode))
 
 ;;; WDired
 (p@ckage wdired
@@ -1731,41 +2097,10 @@ See also Info node `(eshell)Top'."
   _(keymap-set $-mode-map "<remap> <read-only-mode>" @'$-exit) ; Was previously only bound directly to C-x C-q.
   )
 
-;;; SQLUp
-(p@ckage sqlup-mode
-  ;;;; Build
-  ~(straight-use-package '$)
-
-  ;;;; Enable
-  ;;;;; SQL
-  (add-hook 'sql-mode-hook @'sqlup-mode)
-  ;;;;; SQLi
-  (add-hook 'sql-interactive-mode-hook @'sqlup-mode))
-
 ;;; Compile
 (p@ckage compile
   ;;;; Recompile
   (keymap-global-set "C-c C-a" @'recompile))
-
-;;; ANSI Color
-(p@ckage ansi-color
-  ~^
-
-  ;;;; Compile
-  (add-hook 'compilation-filter-hook @'$-compilation-filter))
-
-;;; Flycheck
-(p@ckage flycheck
-  ;;;; Build
-  ~(straight-use-package '$)
-  !^
-
-  (setq $-checkers '(rust-cargo)
-        $-display-errors-delay 0.1
-        $-rust-check-tests nil)
-  (setq-default $-rust-crate-type nil)
-
-  (global-$-mode))
 
 ;;; Emacs Lisp
 (p@ckage emacs-lisp
@@ -1797,14 +2132,6 @@ See also Info node `(eshell)Top'."
   ;;;; Variable Pitch
   (add-hook '$-mode-hook #'variable-pitch-mode))
 
-;;; Macrostep
-(p@ckage macrostep
-  ;;;; Build
-  ~(straight-use-package '$)
-
-  ;; TODO setup
-  )
-
 ;;; Font Lock Studio
 (p@ckage font-lock-studio
   ;;;; Build
@@ -1812,38 +2139,6 @@ See also Info node `(eshell)Top'."
 
   ;; TODO setup
   )
-
-;;; Diff HL
-(p@ckage diff-hl
-  ;;;; Build
-  ~(straight-use-package '$)
-  !^
-
-  ;;;; Enable
-  (global-$-mode)
-
-  ;;;; Flydiff
-  !(require '$-flydiff)
-  ($-flydiff-mode)
-
-  ;;;; Bitmap
-  (define-fringe-bitmap 'my/$-bmp-delete
-    (make-vector 2 #b11111111)
-    nil nil
-    'top)
-  (define-fringe-bitmap 'my/$-bmp-middle
-    (make-vector 1 #b00000111)
-    nil nil
-    '(top :periodic))
-  !(defun my/$-fringe-bmp (type _pos)
-     (if (eq type 'delete)
-         'my/$-bmp-delete
-       'my/$-bmp-middle))
-  (setq $-fringe-bmp-function #'my/$-fringe-bmp
-        $-draw-borders nil)
-
-  ;;;; Magit
-  (add-hook 'magit-post-refresh-hook #'$-magit-post-refresh))
 
 ;;; Geiser
 (p@ckage geiser
@@ -1887,15 +2182,6 @@ See also Info node `(eshell)Top'."
   ~(straight-use-package '($ :type git :host github :repo "alezost/guix.el"
                              :fork (:host github :repo "ROCKTAKEY/guix.el" :branch "remove-geiser-company--setup"))))
 
-;;; Pwdgen
-(p@ckage pwdgen
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "wi11dey/pwdgen.el"))
-
-  (keymap-set read-passwd-map "TAB" @'$-minibuffer)
-
-  @$)
-
 ;;; Nov.el
 (p@ckage nov
   ;;;; Build
@@ -1912,147 +2198,6 @@ See also Info node `(eshell)Top'."
 
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".jl" string-end) @'$)))
-
-;;; Variable Pitch Table
-(p@ckage vpt
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "larsmagne/vpt.el")))
-
-;;; URL
-(p@ckage url
-  ;;;; Cookies
-  (p@ckage $-cookie
-    ~^
-
-    (setq $-confirmation t
-          $-save-interval nil
-          ;; Reject all cookies for now:
-          $-untrusted-urls '(".*"))))
-
-;;; SHR
-(p@ckage shr
-  ~^
-
-  ;;;; Maximum width
-  (setq $-max-width nil)
-
-  ;;;; Inline images
-  ;; TODO upstream using customizable variable to determine when to (insert "\n")
-  ;; Patch the following functions to avoid placing images on their own line when not needed:
-  _(defun shr-insert (text)
-     (when (and (not (bolp))
-                (get-text-property (1- (point)) 'image-url))
-       (insert " "))
-     (cond
-      ((eq shr-folding-mode 'none)
-       (let ((start (point)))
-         (insert text)
-         (save-restriction
-           (narrow-to-region start (point))
-           (shr--translate-insertion-chars)
-           (goto-char (point-max)))))
-      (t
-       (let ((font-start (point)))
-         (when (and (string-match-p "\\`[ \t\n\r]" text)
-                    (not (bolp))
-                    (not (eq (char-after (1- (point))) ? )))
-           (insert " "))
-         (let ((start (point))
-               (bolp (bolp)))
-           (insert text)
-           (save-restriction
-             (narrow-to-region start (point))
-             (goto-char start)
-             (when (looking-at "[ \t\n\r]+")
-               (replace-match "" t t))
-             (while (re-search-forward "[\t\n\r]+" nil t)
-               (replace-match " " t t))
-             (goto-char start)
-             (while (re-search-forward "  +" nil t)
-               (replace-match " " t t))
-             (shr--translate-insertion-chars)
-             (goto-char (point-max)))
-           ;; We may have removed everything we inserted if it was just
-           ;; spaces.
-           (unless (= font-start (point))
-             ;; Mark all lines that should possibly be folded afterwards.
-             (when bolp
-               (shr-mark-fill start))
-             (when shr-use-fonts
-               (put-text-property font-start (point)
-                                  'face
-                                  (or shr-current-font 'shr-text)))))))))
-  _(defun shr-tag-img (dom &optional url)
-     (when (or url
-               (and dom
-                    (or (> (length (dom-attr dom 'src)) 0)
-                        (> (length (dom-attr dom 'srcset)) 0))))
-       (let ((alt (dom-attr dom 'alt))
-             (width (shr-string-number (dom-attr dom 'width)))
-             (height (shr-string-number (dom-attr dom 'height)))
-             (url (shr-expand-url (or url (shr--preferred-image dom)))))
-         (let ((start (point-marker)))
-           (when (zerop (length alt))
-             (setq alt "*"))
-           (cond
-            ((null url)
-             ;; After further expansion, there turned out to be no valid
-             ;; src in the img after all.
-             )
-            ((or (member (dom-attr dom 'height) '("0" "1"))
-                 (member (dom-attr dom 'width) '("0" "1")))
-             ;; Ignore zero-sized or single-pixel images.
-             )
-            ((and (not shr-inhibit-images)
-                  (string-match "\\`data:" url))
-             (let ((image (shr-image-from-data (substring url (match-end 0)))))
-               (if image
-                   (funcall shr-put-image-function image alt
-                            (list :width width :height height))
-                 (insert alt))))
-            ((and (not shr-inhibit-images)
-                  (string-match "\\`cid:" url))
-             (let ((url (substring url (match-end 0)))
-                   image)
-               (if (or (not shr-content-function)
-                       (not (setq image (funcall shr-content-function url))))
-                   (insert alt)
-                 (funcall shr-put-image-function image alt
-                          (list :width width :height height)))))
-            ((or shr-inhibit-images
-                 (shr-image-blocked-p url))
-             (setq shr-start (point))
-             (shr-insert alt))
-            ((and (not shr-ignore-cache)
-                  (url-is-cached url))
-             (funcall shr-put-image-function (shr-get-image-data url) alt
-                      (list :width width :height height)))
-            (t
-             (when (and shr-ignore-cache
-                        (url-is-cached url))
-               (let ((file (url-cache-create-filename url)))
-                 (when (file-exists-p file)
-                   (delete-file file))))
-             (when (image-type-available-p 'svg)
-               (insert-image
-                (shr-make-placeholder-image dom)
-                (or alt "")))
-             (insert " ")
-             (url-queue-retrieve
-              url #'shr-image-fetched
-              (list (current-buffer) start (set-marker (make-marker) (point))
-                    (list :width width :height height))
-              t
-              (not (shr--use-cookies-p url shr-base)))))
-           (when (zerop shr-table-depth) ;; We are not in a table.
-             (put-text-property start (point) 'keymap shr-image-map)
-             (put-text-property start (point) 'shr-alt alt)
-             (put-text-property start (point) 'image-url url)
-             (put-text-property start (point) 'image-displayer
-                                (shr-image-displayer shr-content-function))
-             (put-text-property start (point) 'help-echo
-                                (shr-fill-text
-                                 (or (dom-attr dom 'title) alt)))))))))
 
 ;;; EWW
 (p@ckage eww
@@ -2087,11 +2232,6 @@ See also Info node `(eshell)Top'."
   !(defun my/$-download-directory ()
      (read-directory-name "Download to: "))
   (setq eww-download-directory #'my/$-download-directory))
-
-;;; EJIRA
-(p@ckage ejira
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "nyyManni/ejira")))
 
 ;;; SGML
 (p@ckage sgml
@@ -2239,13 +2379,6 @@ See also Info node `(eshell)Top'."
   ;;;; Process
   @$-process)
 
-;;; View
-(p@ckage view
-  ~^
-
-  ;;;; Disable
-  (setq $-mode-map nil))
-
 ;;; Prog
 (p@ckage prog-mode
   ;;;; Faces
@@ -2260,34 +2393,6 @@ See also Info node `(eshell)Top'."
 
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".rec" string-end) @'$)))
-
-;;; DelSel
-(p@ckage delsel
-  ;;;; Temporary region
-  (setq delete-selection-temporary-region 'selection))
-
-;;; Sysyphus
-(p@ckage sysyphus
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "wi11dey/sysyphus.el"))
-
-  ;;;; Keybindings
-  (global-set-key [XF86PowerOff] @'$-sleep)
-  (global-set-key [XF86Sleep] @'$-sleep)
-  (global-set-key [XF86MonBrightnessUp]   @'$-brightness-up)
-  (global-set-key [XF86MonBrightnessDown] @'$-brightness-down))
-
-;;; Warnings
-(p@ckage warnings
-  ;;;; Suppressed
-  ;;;;; Compilation
-  ;; Don't popup compilation warnings (they will still be logged):
-  (add-to-list 'warning-suppress-types '(comp)))
-
-;;; Comp
-(p@ckage comp
-  ;;;; Speed
-  !(setq native-$-speed 3))
 
 ;;; Lean 4
 (p@ckage lean4-mode
@@ -2306,13 +2411,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ?. "lean" string-end) @'$)))
 
-;;; TOTP
-(p@ckage totp
-  ;;;; Build
-  ~(straight-use-package '$)
-
-  @totp)
-
 ;;; Probuf
 (p@ckage protobuf-mode
   ;;;; Build
@@ -2330,29 +2428,6 @@ See also Info node `(eshell)Top'."
   (p@ckage coq-mode
     ;;;; Auto mode
     (add-to-list 'auto-mode-alist (cons (rx ".v" string-end) @'$))))
-
-;;; Xref
-(p@ckage xref
-  ;;;; Completing read
-  ;; Select definitions from minibuffer rather than real buffer:
-  (setq $-show-definitions-function #'$-show-definitions-completing-read)
-
-  (keymap-global-set "C-M-?" #'$-find-references-and-replace))
-
-;;; Dumb Jump
-(p@ckage dumb-jump
-  ;;;; Build
-  ~(straight-use-package '$)
-  ~^
-
-  ;;;; Searcher
-  ;;;;; macOS
-  ;; git grep -E is not POSIX-compliant on macOS; use BSD POSIX grep there instead:
-  (when (eq system-type 'darwin)
-    (setq $-force-searcher 'grep))
-
-  ;;;; Xref
-  (add-hook 'xref-backend-functions @'$-xref-activate))
 
 ;;; Groovy
 (p@ckage groovy-mode
@@ -2440,78 +2515,6 @@ See also Info node `(eshell)Top'."
                                               "tf")
                                           string-end)
                                       @'$)))
-
-;;; XWWP
-(p@ckage xwwp
-  ;;;; Build
-  ~(straight-use-package '$))
-
-;;; Avy
-(p@ckage avy
-  ;;;; Build
-  ~(straight-use-package '$)
-
-  ;;;; Keybindings
-  (keymap-global-set "C-j" @'$-goto-char))
-
-;;; Jimport
-(p@ckage jimport
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "wi11dey/jimport"))
-  !^
-
-  ;;;; Enable
-  ($-mode))
-
-;;; Palantir Java Style
-(p@ckage palantir-java-style
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "wi11dey/palantir-java-style"))
-
-  ;;;; Enable
-  !^)
-
-;;; Async
-(p@ckage async
-  ;;;; Build
-  ~(straight-use-package '$)
-
-  ;;;; Bytecomp
-  (p@ckage $-bytecomp
-    !^
-
-    ;;;;; Enable
-    ($-package-mode)))
-
-;;; Project
-(p@ckage project
-  ;;;; History
-  ;;;;; Disable
-  (setq $--list nil)
-  _(advice-add #'$--read-project-list  :override #'ignore)
-  _(advice-add #'$--write-project-list :override #'ignore))
-
-;;; TRAMP
-(p@ckage tramp
-  ;;;; History
-  ;;;;; Disable
-  (setq $-persistency-file-name nil))
-
-;;; HL Todo
-(p@ckage hl-todo
-  ;;;; Build
-  ~(straight-use-package '$)
-
-  ;; TODO setup
-  )
-
-;;; Valign
-(p@ckage valign
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "casouri/valign"))
-
-  ;; TODO setup
-  )
 
 ;;; Calc
 (p@ckage calc
