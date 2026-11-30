@@ -1672,14 +1672,14 @@
                                      resolutions)))
            (nreverse resolutions))))
 
-    (add-hook 'after-init-hook #'$-enable :append))
+    (add-hook 'after-init-hook #'$-mode :append))
 
   ;;;; System tray
   (p@ckage $-systemtray
     !^
 
     ;;;;; Enable
-    ($-enable))
+    ($-mode))
 
   ;;;; Session
   ;;;;; Logout
@@ -1700,7 +1700,7 @@ See also Info node `(eshell)Top'."
   (keymap-global-set "<remap> <save-buffers-kill-terminal>" #'my/$-shutdown)
 
   ;;;; Enable
-  ($-enable))
+  ($-wm-mode))
 
 ;;; Free Keys
 (p@ckage free-keys
@@ -1861,13 +1861,7 @@ See also Info node `(eshell)Top'."
   ;;;; CalDAV
   (p@ckage org-caldav
     ;;;;; Build
-    ~(straight-use-package '$))
-
-  ;;;; EJIRA
-  (p@ckage ejira
-    ;;;;; Build
-    ~(straight-use-package '($ :type git :host github :repo "nyyManni/ejira")))
-  )
+    ~(straight-use-package '$)))
 
 ;;; WoMan
 (p@ckage woman
