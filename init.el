@@ -2591,4 +2591,18 @@ See also Info node `(eshell)Top'."
   (add-to-list 'auto-mode-alist (cons (rx ?. (or "clj" "cljc") string-end) @'$))
   (add-to-list 'auto-mode-alist (cons (rx ?. (or "cljs") string-end) @'clojurescript-mode)))
 
+;;; Agent Shell
+(p@ckage agent-shell
+  ;;;; Build
+  ~(straight-use-package '$)
+  ~^
+
+  (setq $-header-style nil
+        $-preferred-agent-config 'codex)
+
+  ;;;; OpenAI
+  _(setq $-openai-authentication ($-openai-make-authentication :login t))
+
+  @$)
+
 ;;; init.el ends here
