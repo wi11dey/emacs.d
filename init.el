@@ -2170,12 +2170,6 @@ See also Info node `(eshell)Top'."
                                             string-end)
                                         @'apt-sources-mode))))
 
-;;; Guix
-(p@ckage guix
-  ;;;; Build
-  ~(straight-use-package '($ :type git :host github :repo "alezost/guix.el"
-                             :fork (:host github :repo "ROCKTAKEY/guix.el" :branch "remove-geiser-company--setup"))))
-
 ;;; Nov.el
 (p@ckage nov
   ;;;; Build
@@ -2478,24 +2472,6 @@ See also Info node `(eshell)Top'."
 
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".go" string-end) @'$)))
-
-;;; Kubernetes
-;; TODO Switch completely to Kubel:
-(p@ckage kubernetes
-  ;;;; Build
-  ~(straight-use-package '$)
-  ~^
-
-  ;;;; Refresh
-  ;; Refresh only on demand:
-  (setq $-poll-frequency 3600)
-  (setq $-redraw-frequency 3600)
-
-  ;;;; Overview
-  (p@ckage $-overview
-    ;;;;; Faces
-    ;;;;;; Fixed pitch
-    (add-hook '$-mode-hook #'fixed-pitch-mode)))
 
 ;;; HCL
 (p@ckage hcl-mode
