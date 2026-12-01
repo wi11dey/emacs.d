@@ -1183,8 +1183,8 @@
   ~(straight-use-package '$)
   !^
 
-  ;;;; Color
-  (setq $-color (face-background 'cursor nil t))
+  (setq $-blink-when-window-scrolls nil
+        $-color (face-background 'cursor nil t))
 
   ;;;; Enable
   ($-mode))
