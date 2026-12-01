@@ -2480,6 +2480,7 @@ See also Info node `(eshell)Top'."
 
   (setq $-header-style nil
         $-show-welcome-message nil
+        $-context-sources '(region)
         $-preferred-agent-config 'codex)
 
   ;;;; No littering
