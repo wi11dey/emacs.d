@@ -2515,6 +2515,11 @@ See also Info node `(eshell)Top'."
         $-context-sources '(region)
         $-preferred-agent-config 'codex)
 
+  ;;;; No Unicode borders
+  (setq $-markdown-table-use-unicode-borders nil)
+  _(define-advice $--diff-box (:override (label) my/$-diff-box-label)
+     label)
+
   ;;;; No littering
   ;; TODO upstream once tarsius comes back from break
   (setq $-dot-subdir-function
