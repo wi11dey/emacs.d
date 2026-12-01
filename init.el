@@ -33,14 +33,11 @@
 
 ;; TODO Outline-minor-mode C-ret and M-ret keybindings
 ;; TODO Outline minor mode heading indentation
-;; TODO Use $ whenever possible
 ;; TODO Search for (require) and try to make a nested p@ckage
 ;; TODO defvar+setq -> defconst where possible
 ;; TODO Go through and reorganize
 ;; TODO Break up "Keybindings" headings
 ;; TODO make everything after  independent of order in file
-;; TODO make all regexes use rx
-;; TODO move all advice-add to define-advice
 
 (defgroup my nil
   "Customizations for personal Emacs modifications."
@@ -115,7 +112,7 @@
 
   (let ((straight-built (directory-files my/straight-build-dir
                                          :full-name
-                                         "\\`[^.]")))
+                                         (rx string-start (not ".")))))
     ;;;; Load path
     ;; Pull site-lisp directories to the front of the load path:
     (setq load-path (append my/site-lisp
@@ -133,7 +130,7 @@
 
   ;;;; Safe local eval
   ;; Allow requiring p@ckage from local eval:
-  (push '(require 'p@ckage) safe-local-eval-forms))
+  (push '(require '$) safe-local-eval-forms))
 
 ;;; Exec Path From Shell
 (p@ckage exec-path-from-shell
@@ -210,15 +207,15 @@
   ;; TODO modify xfk to accept a list to try for movement with "h" and ";"
 
   ;;;; Help
-  !(defun my/$-where-is (orig command &optional keymap &rest args)
-     "Include Xah's command map in ordinary binding lookups."
-     (apply orig command
-            (if (and (null keymap)
-                     (bound-and-true-p xah-fly-keys))
-                (cons xah-fly-command-map (current-active-maps))
-              keymap)
-            args))
-  (advice-add 'where-is-internal :around #'my/$-where-is)
+  (define-advice where-is-internal
+      (:around (orig command &optional keymap &rest args) my/$)
+    "Include XFK command map in ordinary binding lookups."
+    (apply orig command
+           (if (and (null keymap)
+                    (bound-and-true-p $))
+               (cons xah-fly-command-map (current-active-maps))
+             keymap)
+           args))
 
   ($))
 
@@ -227,7 +224,7 @@
   ;;;; Build
   ~(straight-use-package '$)
 
-  (setq modus-themes-bold-constructs t)
+  (setq $-bold-constructs t)
 
   ;;;; Load
   !^
@@ -398,7 +395,7 @@
 
   (setq $-file (concat user-emacs-directory "custom.el")
         $-raised-buttons t)
-  (load custom-file 'noerror))
+  (load $-file 'noerror))
 
 ;;; Tool Bar
 (p@ckage tool-bar
@@ -471,7 +468,7 @@
   ;;;; Bugfixes
   ;; FIXME: Bug in aggressive-indent-mode. Change defvar-local to defvar aggressive-indent--idle-timer in aggressive-indent.el upstream
   (add-hook 'org-babel-post-tangle-hook (lambda ()
-                                          (cancel-function-timers 'aggressive-indent--indent-if-changed)))
+                                          (cancel-function-timers '$--indent-if-changed)))
 
   ;;;; Disable message
   !(defun my/$-region-function (start end &optional column)
@@ -567,13 +564,18 @@
   (setq $-verbosity '(uid))
 
   ;;;; Time format
-  !(defconst my/$-time-regexp "[\s[:digit:]]\\{4\\} [[:alpha:]]\\{3\\} [\s[:digit:]]\\{2\\} [\s[:digit:]]\\{2\\}:[[:digit:]]\\{2\\}")
+  !(defconst my/$-time-regexp
+     (rx (= 4 (any " " digit)) " "
+         (= 3 alpha) " "
+         (= 2 (any " " digit)) " "
+         (= 2 (any " " digit)) ":" (= 2 digit)))
   (setq $-format-time-list '("     %b %_d %k:%M"
                              "%Y %b %_d %k:%M")
         $-use-localized-time-format t
-        directory-listing-before-filename-regexp (format "\\(?7:%s\\) " my/$-time-regexp))
+        directory-listing-before-filename-regexp
+        (rx (group-n 7 (regexp my/$-time-regexp)) " "))
   (defvar dired-hacks-datetime-regexp)
-  !(setq dired-hacks-datetime-regexp my/ls-lisp-time-regexp))
+  !(setq dired-hacks-datetime-regexp my/$-time-regexp))
 
 ;;; Ispell
 (p@ckage ispell
@@ -668,7 +670,7 @@
   !^
 
   ;;;; Ignore order
-  (setq completion-styles '(orderless basic)
+  (setq completion-styles '($ basic)
         completion-category-defaults nil
         ;; Keep file path expansion and TRAMP completion working.
         completion-category-overrides '((file (styles basic partial-completion)))))
@@ -793,22 +795,22 @@
   !^
 
   ;;;; Default config
-  (require 'smartparens-config)
+  (require '$-config)
 
   ;;;; Enable
   ($-global-strict-mode)
 
   ;;;; Keybindings
-  (keymap-set smartparens-mode-map "C-M-b" #'sp-backward-sexp)
-  (keymap-set smartparens-mode-map "C-M-a" #'sp-backward-down-sexp)
-  (keymap-set smartparens-mode-map "C-M-u" #'sp-backward-up-sexp)
-  (keymap-set smartparens-mode-map "C-S-d" #'sp-beginning-of-sexp)
-  (keymap-set smartparens-mode-map "C-M-d" #'sp-down-sexp)
-  (keymap-set smartparens-mode-map "C-S-a" #'sp-end-of-sexp)
-  (keymap-set smartparens-mode-map "C-M-f" #'sp-forward-sexp)
-  (keymap-set smartparens-mode-map "C-M-n" #'sp-next-sexp)
-  (keymap-set smartparens-mode-map "C-M-p" #'sp-previous-sexp)
-  (keymap-set smartparens-mode-map "C-M-e" #'sp-up-sexp))
+  (keymap-set $-mode-map "C-M-b" #'sp-backward-sexp)
+  (keymap-set $-mode-map "C-M-a" #'sp-backward-down-sexp)
+  (keymap-set $-mode-map "C-M-u" #'sp-backward-up-sexp)
+  (keymap-set $-mode-map "C-S-d" #'sp-beginning-of-sexp)
+  (keymap-set $-mode-map "C-M-d" #'sp-down-sexp)
+  (keymap-set $-mode-map "C-S-a" #'sp-end-of-sexp)
+  (keymap-set $-mode-map "C-M-f" #'sp-forward-sexp)
+  (keymap-set $-mode-map "C-M-n" #'sp-next-sexp)
+  (keymap-set $-mode-map "C-M-p" #'sp-previous-sexp)
+  (keymap-set $-mode-map "C-M-e" #'sp-up-sexp))
 
 ;;; Eval Expression
 (p@ckage eval-expression
@@ -830,14 +832,14 @@
   ;;;; Enable
   ($-mode)
 
-  !(defun my/show-paren-data-function (oldfun &rest args)
+  !(defun my/$-data-function (oldfun &rest args)
      ""
      (if (looking-at-p (rx (syntax close-parenthesis)))
          (save-excursion
            (forward-char 1)
            (apply oldfun args))
        (apply oldfun args)))
-  (add-function :around show-paren-data-function #'my/show-paren-data-function))
+  (add-function :around $-data-function #'my/$-data-function))
 
 ;;; Smart Quotes
 (p@ckage smart-quotes
@@ -846,20 +848,22 @@
 
   ;;;; Disable
   ;;;;; TeX
-  (add-hook 'tex-mode-hook @'turn-off-smart-quotes)
-  (add-hook 'TeX-mode-hook @'turn-off-smart-quotes)
+  (add-hook 'tex-mode-hook @'turn-off-$)
+  (add-hook 'TeX-mode-hook @'turn-off-$)
   ;;;;; Org source blocks
   !(defun my/org-in-src-block-p (&rest _ignored)
      (when (and (derived-mode-p 'org-mode)
                 (org-in-src-block-p))
        (self-insert-command 1)
        t))
-  _(advice-add 'smart-quotes-insert-single :before-until #'my/org-in-src-block-p)
-  _(advice-add 'smart-quotes-insert-double :before-until #'my/org-in-src-block-p)
+  _(define-advice $-insert-single (:before-until (&rest args) my/org-src-block)
+     (apply #'my/org-in-src-block-p args))
+  _(define-advice $-insert-double (:before-until (&rest args) my/org-src-block)
+     (apply #'my/org-in-src-block-p args))
 
   ;;;; Enable
   ;;;;; Text modes
-  (add-hook 'text-mode-hook @'turn-on-smart-quotes))
+  (add-hook 'text-mode-hook @'turn-on-$))
 
 ;;; Undo Tree
 (p@ckage undo-tree
@@ -923,19 +927,19 @@
   ~^
 
   ;;;; Display
-  (setq whitespace-display-mappings '((space-mark ?\s
-                                                  [?·]
-                                                  [?.])
-                                      (space-mark ? 
-                                                  [?¤]
-                                                  [?_])
-                                      (newline-mark ?\C-j
-                                                    [?¶ ?\C-j]
-                                                    [?$ ?\C-j])
-                                      (tab-mark ?\C-i
-                                                [?\s ?→ ?\C-i]
-                                                [?\s ?» ?\C-i]
-                                                [?\\    ?\C-i]))))
+  (setq $-display-mappings '((space-mark ?\s
+                                       [?·]
+                                       [?.])
+                            (space-mark ? 
+                                        [?¤]
+                                        [?_])
+                            (newline-mark ?\C-j
+                                          [?¶ ?\C-j]
+                                          [?$ ?\C-j])
+                            (tab-mark ?\C-i
+                                      [?\s ?→ ?\C-i]
+                                      [?\s ?» ?\C-i]
+                                      [?\\    ?\C-i]))))
 
 ;;; Outline Minor Faces
 (p@ckage outline-minor-faces
@@ -954,9 +958,9 @@
 
   ;;;; Enable
   ;;;;; SQL
-  (add-hook 'sql-mode-hook @'sqlup-mode)
+  (add-hook 'sql-mode-hook @'$)
   ;;;;; SQLi
-  (add-hook 'sql-interactive-mode-hook @'sqlup-mode))
+  (add-hook 'sql-interactive-mode-hook @'$))
 
 ;;; ANSI Color
 (p@ckage ansi-color
@@ -1095,7 +1099,7 @@
   ;;;; Build
   ~(straight-use-package '$)
 
-  @totp)
+  @$)
 
 ;;; Xref
 (p@ckage xref
@@ -1155,8 +1159,10 @@
   ;;;; History
   ;;;;; Disable
   (setq $--list nil)
-  _(advice-add #'$--read-project-list  :override #'ignore)
-  _(advice-add #'$--write-project-list :override #'ignore))
+  _(define-advice $--read-project-list (:override (&rest _ignored) my/disable-history)
+     nil)
+  _(define-advice $--write-project-list (:override (&rest _ignored) my/disable-history)
+     nil))
 
 ;;; TRAMP
 (p@ckage tramp
@@ -1214,17 +1220,17 @@
     ;;;; Revert buffer
     (add-hook 'TeX-after-compilation-finished-functions @'TeX-revert-document-buffer)
     ;; FIXME upstream this in function itself, it is a bug to not run `TeX-after-compilation-finished-functions' for TeX
-    !(defun my/TeX-run-after-compilation-finished-functions (_process _name)
-       (unless (TeX-error-report-has-errors-p)
-         (run-hook-with-args 'TeX-after-compilation-finished-functions
-                             (with-current-buffer TeX-command-buffer
-                               (expand-file-name
-                                (TeX-active-master (TeX-output-extension)))))))
-    (advice-add @'TeX-TeX-sentinel :after #'my/TeX-run-after-compilation-finished-functions)))
+    (define-advice TeX-TeX-sentinel
+        (:after (_process _name) my/run-after-compilation-finished-functions)
+      (unless (TeX-error-report-has-errors-p)
+        (run-hook-with-args 'TeX-after-compilation-finished-functions
+                            (with-current-buffer TeX-command-buffer
+                              (expand-file-name
+                               (TeX-active-master (TeX-output-extension)))))))))
 
 ;;; Calculator
 (p@ckage calculator
-  (keymap-set global-map "<XF86Calculator>" #'calculator))
+  (keymap-set global-map "<XF86Calculator>" #'$))
 
 ;;; REST Client
 (p@ckage restclient
@@ -1233,7 +1239,7 @@
   ~^
 
   ;;;; Auto mode
-  (add-to-list 'auto-mode-alist (cons "\\.http\\'" @'$))
+  (add-to-list 'auto-mode-alist (cons (rx ".http" string-end) @'$))
 
   @$-mode)
 
@@ -1241,7 +1247,10 @@
 (p@ckage text
   ;;;; Auto mode
   ;; Try Text mode for files with all-uppercase filenames:
-  (add-to-list 'auto-mode-alist (cons "\\(/\\|\\`\\)[A-Z]+\\'" #'$-mode) :append))
+  (add-to-list 'auto-mode-alist
+               (cons (rx (group (or "/" string-start)) (1+ (any "A-Z")) string-end)
+                     #'$-mode)
+               :append))
 
 ;;; Dired
 (p@ckage dired
@@ -1284,13 +1293,11 @@
                              "class")
               :append)
     ;;;;;; Prose
-    ~(defconst my/$-prose-files (concat "?:\\(?1:[\sA-Z]+\\)\\|\\(?1:.*\\)\\."
-                                        (regexp-opt '("txt"
-                                                      "text"
-                                                      "tex"
-                                                      "latex"
-                                                      "org"
-                                                      "md"))))
+    ~(defconst my/$-prose-files
+       (concat "?:"
+               (rx (or (group-n 1 (1+ (any " A-Z")))
+                       (seq (group-n 1 (0+ not-newline)) "."
+                            (or "txt" "text" "tex" "latex" "org" "md"))))))
     ($-define prose nil my/$-prose-files
               :append)
     ;;;;;; Cache
@@ -1405,9 +1412,9 @@
     (setq $-line-mode-passthrough t)
     ;;;;;; Button press
     ;; Make sure no mouse events get passed through to Emacs by treating ButtonPress as it's treated in char mode:
-    !(defun my/$--on-ButtonPress-line-mode (_buffer _button-event)
-       ($--on-ButtonPress-char-mode))
-    (advice-add '$--on-ButtonPress-line-mode :override #'my/$--on-ButtonPress-line-mode)
+    (define-advice $--on-ButtonPress-line-mode
+        (:override (_buffer _button-event) my/char-mode)
+      ($--on-ButtonPress-char-mode))
 
     ;;;;; Simulation keys
     ;; TODO split out into separate library and use for symb0l, EXWM, and ansi-term
@@ -1590,10 +1597,10 @@ See also Info node `(eshell)Top'."
   ~^
 
   ;;;; Other window
-  (setq ibuffer-use-other-window t)
+  (setq $-use-other-window t)
 
   ;;;; Keybindings
-  (keymap-set global-map "C-x C-b" #'ibuffer))
+  (keymap-set global-map "C-x C-b" #'$))
 
 ;;; Org
 (p@ckage org
@@ -1606,28 +1613,28 @@ See also Info node `(eshell)Top'."
   @$-mode
 
   ;;;; Todo
-  (defvar my/org-todo-file (getenv "ORG_TODO_FILE")
+  (defvar my/$-todo-file (getenv "ORG_TODO_FILE")
     "")
-  (setq org-agenda-files (list my/org-todo-file))
-  (setq org-todo-keywords '((sequence
-                             "TODO(t)"
-                             "BLOCKED(b)"
-                             "|"
-                             "DONE(d)")))
+  (setq $-agenda-files (list my/$-todo-file))
+  (setq $-todo-keywords '((sequence
+                          "TODO(t)"
+                          "BLOCKED(b)"
+                          "|"
+                          "DONE(d)")))
 
   ;;;; Outline path completion
-  ~(require 'org-goto)
-  (setq org-goto-interface 'outline-path-completion)
-  (setq org-outline-path-complete-in-steps nil)
-  (setq org-refile-use-outline-path t)
+  ~(require '$-goto)
+  (setq $-goto-interface 'outline-path-completion)
+  (setq $-outline-path-complete-in-steps nil)
+  (setq $-refile-use-outline-path t)
 
   ;;;; Source editing
-  (setq org-edit-src-content-indentation 0)
-  (setq org-src-window-setup 'split-window-below)
-  (setq org-src-ask-before-returning-to-edit-buffer nil)
+  (setq $-edit-src-content-indentation 0)
+  (setq $-src-window-setup 'split-window-below)
+  (setq $-src-ask-before-returning-to-edit-buffer nil)
 
   ;;;; Refile
-  (setq org-refile-targets '((nil . (:maxlevel 8))))
+  (setq $-refile-targets '((nil . (:maxlevel 8))))
 
   ;;;; Move
   _(keymap-set $-mode-map "M-p" @'$-metaup)
@@ -1635,13 +1642,13 @@ See also Info node `(eshell)Top'."
 
   ;;;; Log
   ;; Log what time an item is marked DONE:
-  (setq org-log-done 'time)
+  (setq $-log-done 'time)
   ;; Log what time an item is marked DONE:
-  (setq org-log-reschedule 'time)
-  (setq org-log-into-drawer "LOGBOOK")
+  (setq $-log-reschedule 'time)
+  (setq $-log-into-drawer "LOGBOOK")
 
   ;;;; Tempo
-  _(require 'org-tempo)
+  _(require '$-tempo)
 
   ;;;; Insert
   ;;;;; Heading
@@ -1649,17 +1656,17 @@ See also Info node `(eshell)Top'."
   _(keymap-set $-mode-map "C-<return>" @'$-meta-return)
 
   ;;;; Agenda
-  (keymap-set global-map "C-c a" @'org-agenda)
+  (keymap-set global-map "C-c a" @'$-agenda)
 
   ;;;; Faces
-  (setq org-cycle-level-faces nil)
+  (setq $-cycle-level-faces nil)
 
   ;;;; Tangle
   ;;;;; Message
-  !(defun my/org-babel-tangle-message ()
+  !(defun my/$-babel-tangle-message ()
      ""
      (message "Tangling..."))
-  (add-hook 'org-babel-pre-tangle-hook #'my/org-babel-tangle-message :append)
+  (add-hook '$-babel-pre-tangle-hook #'my/$-babel-tangle-message :append)
 
   ;;;; Pretty
   (setq $-pretty-entities t
@@ -1734,7 +1741,7 @@ See also Info node `(eshell)Top'."
     )
 
   ;;;; CalDAV
-  (p@ckage org-caldav
+  (p@ckage $-caldav
     ;;;;; Build
     ~(straight-use-package '$)))
 
@@ -1874,7 +1881,7 @@ See also Info node `(eshell)Top'."
        (interactive)
        (if (or (= (point) (line-beginning-position))
                (eq last-command this-command))
-           (@magit-section-backward)
+           (@$-backward)
          (xah-beginning-of-line-or-block)))
     (with-eval-after-load 'magit
       (keymap-set magit-mode-map "<remap> <xah-beginning-of-line-or-block>" #'my/$-beginning-of-line-or-section))
@@ -1884,7 +1891,7 @@ See also Info node `(eshell)Top'."
        (interactive)
        (if (or (= (point) (line-end-position))
                (eq last-command this-command))
-           (@magit-section-forward)
+           (@$-forward)
          (xah-end-of-line-or-block)))
     (with-eval-after-load 'magit
       (keymap-set magit-mode-map "<remap> <xah-end-of-line-or-block>" #'my/$-end-of-line-or-section)))
@@ -1943,9 +1950,8 @@ See also Info node `(eshell)Top'."
     ~^
 
     ;; Make sure the interactive form for the popup context menu doesn't try to pass any arguments
-    !(defun my/$-popup-context-menu-no-args ()
-       (interactive "@"))
-    _(advice-add @'$-popup-context-menu :before #'my/$-popup-context-menu-no-args)))
+    _(define-advice $-popup-context-menu (:before () my/no-interactive-args)
+       (interactive "@"))))
 
 ;;; Grep
 (p@ckage grep
@@ -2022,7 +2028,8 @@ See also Info node `(eshell)Top'."
 
     ;;;;; History
     ;;;;;; Disable
-    _(advice-add #'$--write-input-ring :override #'ignore))
+    _(define-advice $--write-input-ring (:override (&rest _ignored) my/disable-history)
+       nil))
 
   ;;;; Guile
   (p@ckage $-guile
@@ -2043,7 +2050,7 @@ See also Info node `(eshell)Top'."
                                                (0+ not-newline)
                                                ".list")
                                             string-end)
-                                        @'apt-sources-mode))))
+                                        @'$-mode))))
 
 ;;; Nov.el
 (p@ckage nov
@@ -2074,27 +2081,29 @@ See also Info node `(eshell)Top'."
       ("Google" . "https://www.google.com/search?q=")
       ("Google Scholar" . "https://scholar.google.com/scholar?q=")
       ("Wikipedia" . "https://en.wikipedia.org/wiki/Special:Search?search=")))
-  !(defun my/$-search-prefix (url)
-     (if (string-prefix-p $-search-prefix url)
-         (concat (cdr (assoc (completing-read "Search engine: " my/$-search-engines nil t) my/$-search-engines))
-                 (substring url (length $-search-prefix)))
-       url))
-  (advice-add #'eww--dwim-expand-url :filter-return #'my/$-search-prefix)
+  (define-advice $--dwim-expand-url (:filter-return (url) my/search-prefix)
+    (if (string-prefix-p $-search-prefix url)
+        (concat (cdr (assoc (completing-read "Search engine: " my/$-search-engines nil t) my/$-search-engines))
+                (substring url (length $-search-prefix)))
+      url))
 
   ;;;; URL transformers
   ;;;;; Remove tracking
-  (add-hook 'eww-url-transformers #'eww-remove-tracking)
+  (add-hook '$-url-transformers #'$-remove-tracking)
   ;;;;; Google Drive
   !(defun my/$-google-drive-direct (url)
-     (replace-regexp-in-string "\\`https?://drive.google.com/file/d/\\(?1:[^/]+\\).*\\'"
+     (replace-regexp-in-string (rx string-start "http" (? "s") "://drive"
+                                  not-newline "google" not-newline "com/file/d/"
+                                  (group-n 1 (1+ (not "/")))
+                                  (0+ not-newline) string-end)
                                "https://drive.google.com/uc?export=download&id=\\1"
                                url))
-  (add-hook 'eww-url-transformers #'my/$-google-drive-direct)
+  (add-hook '$-url-transformers #'my/$-google-drive-direct)
 
   ;;;; Download directory
   !(defun my/$-download-directory ()
      (read-directory-name "Download to: "))
-  (setq eww-download-directory #'my/$-download-directory))
+  (setq $-download-directory #'my/$-download-directory))
 
 ;;; SGML
 (p@ckage sgml
@@ -2182,7 +2191,7 @@ See also Info node `(eshell)Top'."
                                               "eyaml"
                                               "raml")
                                           string-end)
-                                      @'yaml-mode))
+                                      @'$))
 
   ;;;; Magic mode
   (add-to-list 'magic-mode-alist (cons (rx line-start
@@ -2195,7 +2204,7 @@ See also Info node `(eshell)Top'."
                                             (1+ (syntax whitespace))
                                             (and (0+ (syntax whitespace))
                                                  line-end)))
-                                       @'yaml-mode)))
+                                       @'$)))
 
 ;;; Tuareg
 (p@ckage tuareg
@@ -2442,10 +2451,10 @@ See also Info node `(eshell)Top'."
   ;;;; Font lock
   ;; TODO: move to emaX-theme
   (setq isar-font-lock-keywords
-        `((,(concat "\\<" isar-outer-keyword "\\>") . 'font-lock-type-face)
-	  (,(concat "\\<" isar-inner-keyword "\\>") . 'font-lock-type-face)
-	  (,(concat "\\<" isar-tactics "\\>") . 'font-lock-variable-name-face)
-	  (,(concat "\\<" isar-most-outer-keyword "\\>") . 'font-lock-preprocessor-face)))
+        `((,(rx word-start (regexp isar-outer-keyword) word-end) . 'font-lock-type-face)
+          (,(rx word-start (regexp isar-inner-keyword) word-end) . 'font-lock-type-face)
+          (,(rx word-start (regexp isar-tactics) word-end) . 'font-lock-variable-name-face)
+          (,(rx word-start (regexp isar-most-outer-keyword) word-end) . 'font-lock-preprocessor-face)))
 
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ?. "thy" string-end) @'$)))
