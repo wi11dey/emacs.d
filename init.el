@@ -1167,6 +1167,18 @@
   ;; TODO setup
   )
 
+;;; Beacon
+(p@ckage beacon
+  ;;;; Build
+  ~(straight-use-package '$)
+  !^
+
+  ;;;; Color
+  (setq $-color (face-background 'cursor nil t))
+
+  ;;;; Enable
+  ($-mode))
+
 ;; Major modes below.
 
 
