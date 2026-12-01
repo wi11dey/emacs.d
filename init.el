@@ -2586,6 +2586,7 @@ See also Info node `(eshell)Top'."
   ~^
 
   (setq $-header-style nil
+        $-show-welcome-message nil
         $-preferred-agent-config 'codex)
 
   ;;;; OpenAI
