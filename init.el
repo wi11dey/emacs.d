@@ -2476,6 +2476,12 @@ See also Info node `(eshell)Top'."
         $-show-welcome-message nil
         $-preferred-agent-config 'codex)
 
+  ;;;; No littering
+  !(defun my/$-data-directory (subdir)
+     (no-littering-expand-var-file-name
+      (file-name-concat "agent-shell" (sha1 (directory-file-name ($-cwd))) subdir)))
+  (setq $-dot-subdir-function #'my/$-data-directory)
+
   ;;;; OpenAI
   _(setq $-openai-authentication ($-openai-make-authentication :login t))
 
