@@ -981,6 +981,7 @@
 
   (setq $-checkers '(rust-cargo)
         $-display-errors-delay 0.1
+        $-global-modes '(rust-mode rust-ts-mode)
         $-rust-check-tests nil)
   (setq-default $-rust-crate-type nil)
 
