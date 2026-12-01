@@ -724,7 +724,7 @@
   !^
 
   ;;;; Enable
-  ($-mode 1))
+  ($-mode))
 
 ;;; Consult
 (p@ckage consult
