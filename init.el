@@ -1294,7 +1294,8 @@
   ;; TODO setup
   )
 
-;;; Major modes below ;;;
+;; Major modes below.
+
 
 ;;; Minibuffer
 (p@ckage minibuffer
