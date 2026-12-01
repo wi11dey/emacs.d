@@ -497,6 +497,9 @@
   ~(straight-use-package '$)
   ~^
 
+  ;;;; Mode line
+  (delight '$)
+
   ;;;; X colors
   (setq rainbow-x-colors nil)
 
@@ -2468,10 +2471,10 @@ See also Info node `(eshell)Top'."
         $-preferred-agent-config 'codex)
 
   ;;;; No littering
-  !(defun my/$-data-directory (subdir)
-     (no-littering-expand-var-file-name
-      (file-name-concat "agent-shell" (sha1 (directory-file-name ($-cwd))) subdir)))
-  (setq $-dot-subdir-function #'my/$-data-directory)
+  ;; TODO upstream once tarsius comes back from break
+  (setq $-dot-subdir-function
+        (apply-partially #'file-name-concat
+                         (no-littering-expand-var-file-name "agent-shell/")))
 
   ;;;; OpenAI
   _(setq $-openai-authentication ($-openai-make-authentication :login t))
