@@ -159,6 +159,14 @@
   ;;;; Backups
   ($-theme-backups))
 
+;;; Delight
+(p@ckage delight
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  ;;;; Load
+  !^)
+
 ;; Bootstrapped.
 
 
