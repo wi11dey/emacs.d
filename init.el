@@ -192,15 +192,10 @@
 
   ;;;; Cursor
   !(defun my/$-bar-cursor ()
-     (modify-all-frames-parameters (list (cons 'cursor-type '(bar . 1))))
-     (when (featurep 'ivy-overlay)
-       (set-face-attribute 'ivy-cursor nil :height 1)))
+     (modify-all-frames-parameters (list (cons 'cursor-type '(bar . 1)))))
   (add-hook 'xah-fly-insert-mode-activate-hook #'my/$-bar-cursor)
   !(defun my/$-default-cursor ()
-     (modify-all-frames-parameters (list (cons 'cursor-type '(hbar . 3))))
-     (when (featurep 'ivy-overlay)
-       (set-face-attribute 'ivy-cursor nil :height 'unspecified)
-       (set-face-attribute 'ivy-cursor t   :height 'unspecified)))
+     (modify-all-frames-parameters (list (cons 'cursor-type '(hbar . 3)))))
   (add-hook 'xah-fly-command-mode-activate-hook #'my/$-default-cursor)
 
   ;;;; Keybindings
@@ -666,110 +661,96 @@
     ;;;;; Keybindings
     (keymap-set global-map "C-x SPC" @'set-rectangular-region-anchor)))
 
-;;; Ivy
-;; TODO make fonts consistent (current match highlights whole line, commands shown in different color but not highlighted, count function keeps spacing consistent, orderless matches use normal fonts, match required font consistency, counsel-find-file uses dired fonts)
-;; TODO make `ivy-completion-in-region' use `window-text-pixel-size' to adjust placement of overlay
-(p@ckage ivy
+;;; Orderless
+(p@ckage orderless
   ;;;; Build
   ~(straight-use-package '$)
   !^
 
-  ;;;; Mark
-  (setq ivy-mark-prefix "")
-  ;;;;; Mark
-  !(defun my/$-mark ()
-     (interactive)
-     (let ((current (ivy-state-current ivy-last)))
-       (unless (member current ivy-marked-candidates)
-         (push current ivy-marked-candidates)))
-     (ivy-next-line))
-  (keymap-set $-minibuffer-map "C->" #'my/$-mark)
-  ;;;;; Unmark
-  !(defun my/$-unmark ()
-     (interactive)
-     (let ((current (ivy-state-current ivy-last)))
-       (setq ivy-marked-candidates (delete current ivy-marked-candidates)))
-     (ivy-next-line))
-  (keymap-set $-minibuffer-map "C-<" #'my/$-unmark)
-  ;;;;; Unmark backward
-  !(defun my/$-unmark-backward ()
-     (interactive)
-     (ivy-previous-line)
-     (ivy--exhibit)
-     (let ((current (ivy-state-current ivy-last)))
-       (setq ivy-marked-candidates (delete current ivy-marked-candidates))))
-  (keymap-set $-minibuffer-map "C-<backspace>" #'my/$-unmark-backward)
-  ;;;;; Toggle marks
-  !(defun my/$-toggle-marks ()
-     (interactive)
-     (let ((new-candidates (cons nil ivy-marked-candidates))
-           current-candidates
-           found)
-       (dolist (candidate ivy--old-cands)
-         (setq current-candidates new-candidates
-               found nil)
-         (while (and (cdr current-candidates)
-                     (not found))
-           (when (equal (cadr current-candidates) candidate)
-             (setcdr current-candidates (cddr current-candidates))
-             (setq found t))
-           (setq current-candidates (cdr current-candidates)))
-         (unless found
-           (push candidate (cdr new-candidates))))
-       (setq ivy-marked-candidates (cdr new-candidates))))
-  (keymap-set $-minibuffer-map "C-M->" #'my/$-toggle-marks)
+  ;;;; Ignore order
+  (setq completion-styles '(orderless basic)
+        completion-category-defaults nil
+        ;; Keep file path expansion and TRAMP completion working.
+        completion-category-overrides '((file (styles basic partial-completion)))))
+
+;;; Vertico
+(p@ckage vertico
+  ;;;; Build
+  ~(straight-use-package '$)
+  !^
 
   ;;;; Count format
-  (setq ivy-count-format "[%d/%d] ")
-
-  ;;;; Ignore order
-  (setq $-re-builders-alist '((t . ivy--regex-ignore-order)))
+  (setq $-count-format '("[%s] " . "%s/%s"))
 
   ;;;; Wrap
-  (setq ivy-wrap t)
-
-  ;;;; Delete
-  (setq ivy-on-del-error-function #'ignore)
+  (setq $-cycle t)
 
   ;;;; Done
-  (keymap-set $-minibuffer-map "M-RET" #'$-immediate-done)
+  (keymap-set $-map "M-RET" #'$-exit-input)
 
   ;;;; Enable
   ($-mode)
 
-  ;;;; Counsel
-  ;; TODO write equivalent of consult-grep
-  (p@ckage counsel
-    ;;;;; Build
-    ~(straight-use-package '$)
+  ;;;; Find file
+  !(defun my/$-sort-files (files)
+     "Sort FILES, hiding dotfiles unless explicitly requested or needed."
+     (let ((sorted ($-sort-history-length-alpha files)))
+       (if (string-prefix-p "." (file-name-nondirectory (minibuffer-contents-no-properties)))
+           sorted
+         (or (seq-remove (lambda (file)
+                           (and (not (member file '("./" "../")))
+                                (string-prefix-p "." (file-name-nondirectory (directory-file-name file)))))
+                         sorted)
+             sorted))))
+  (p@ckage $-multiform
     !^
 
-    ;;;;; Outline
-    (setq $-outline-face-style 'org)
-    ;;;;;; Emacs Lisp
-    ;; Reset to defaults:
-    (setq $-outline-settings (assq-delete-all 'emacs-lisp-mode $-outline-settings))
-    ;;;;;; Org
-    ;;;;;;; Todo
-    (setq $-org-headline-display-todo t)
+    (setq $-categories '((file (vertico-sort-function . my/vertico-sort-files))))
+    ($-mode 1))
 
-    ;;;;; Find file
-    ;; Hide dotfiles:
-    (setq $-find-file-ignore-regexp "\\`\\.")
+  ;;;;; Directory navigation
+  (p@ckage $-directory
+    ~^
 
-    ;;;;;; Keybindings
-    (keymap-set $-find-file-map "DEL" #'ivy-backward-delete-char) ; Necessary for some reason.
+    (keymap-set vertico-map "RET" @'$-enter)
+    (keymap-set vertico-map "DEL" @'$-delete-char)
+    (keymap-set vertico-map "M-DEL" @'$-delete-word)
+    (add-hook 'rfn-eshadow-update-overlay-hook @'$-tidy)))
 
-    ;;;;; Enable
-    ($-mode)
+;;; Marginalia
+(p@ckage marginalia
+  ;;;; Build
+  ~(straight-use-package '$)
+  !^
 
-    ;;;;; Keybindings
-    (keymap-set global-map "C-c j" #'$-outline)
-    (keymap-set global-map "C-x b" @'$-switch-buffer))
+  ;;;; Enable
+  ($-mode 1))
 
-  ;;;; Initial input
-  ;; None:
-  (setq $-initial-inputs-alist nil))
+;;; Consult
+(p@ckage consult
+  ;;;; Build
+  ~(straight-use-package '$)
+  ~^
+
+  ;;;; Completion in region
+  (setq completion-in-region-function @'$-completion-in-region)
+
+  ;;;; Keybindings
+  (keymap-global-set "C-c j" @'$-outline)
+  (keymap-global-set "<remap> <switch-to-buffer>" @'$-buffer)
+  (keymap-global-set "<remap> <yank-pop>" @'$-yank-pop)
+  (keymap-global-set "<remap> <bookmark-jump>" @'$-bookmark)
+  (keymap-global-set "<remap> <pop-to-mark-command>" @'$-mark)
+  (keymap-set minibuffer-local-map "C-r" @'$-history)
+
+  ;;;; Imenu
+  (p@ckage $-imenu
+    (keymap-global-set "<remap> <imenu>" @'$))
+
+  ;;;; Org headings
+  (p@ckage $-org
+    (with-eval-after-load 'org
+      (keymap-set org-mode-map "C-c j" @'$-heading))))
 
 ;;; Isearch
 (p@ckage isearch
