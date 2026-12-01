@@ -715,10 +715,16 @@
 
 ;;; Icomplete
 (p@ckage icomplete
-  ~^
+  !^
 
   ;;;; In buffer
-  (add-hook 'completion-in-region-mode-hook @'$--in-region-setup))
+  (setq $-in-buffer t)
+
+  ;;;; Enable
+  ($-mode)
+
+  ;; Use Vertico for minibuffer completion:
+  (remove-hook 'minibuffer-setup-hook #'$-minibuffer-setup))
 
 ;;; Isearch
 (p@ckage isearch
@@ -836,6 +842,9 @@
   ;;;; Build
   ~(straight-use-package '$)
   !^
+
+  ;;;; Mode line
+  (delight '$-mode nil '$)
 
   ;;;; Timestamps
   (setq $-visualizer-timestamps t)
@@ -1109,6 +1118,9 @@
   ~(straight-use-package '($ :type git :host github :repo "wi11dey/jimport"))
   !^
 
+  ;;;; Mode line
+  (delight '$-mode nil '$)
+
   ;;;; Enable
   ($-mode))
 
@@ -1157,7 +1169,17 @@
 
 ;;; Minibuffer
 (p@ckage minibuffer
-  ;;;; Completions buffer
+  ;;;; Completions window
+  !(defun my/$-quiet-completion-in-region (complete &rest args)
+     "Open a *Completions* window but hide it before redisplay so that the completion session doesn't end prematurely."
+     (if (not (minibufferp))
+         (let ((completion-auto-help 'always)
+               completion-auto-select)
+           (unwind-protect
+               (apply complete args)
+             ($-hide-completions)))
+       (apply complete args)))
+  (add-function :around completion-in-region-function #'my/$-quiet-completion-in-region)
   (setq completion-auto-help nil)
 
   ;;;; Variable Pitch
