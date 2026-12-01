@@ -1170,17 +1170,9 @@
 ;;; Minibuffer
 (p@ckage minibuffer
   ;;;; Completions window
-  !(defun my/$-quiet-completion-in-region (complete &rest args)
-     "Open a *Completions* window but hide it before redisplay so that the completion session doesn't end prematurely."
-     (if (not (minibufferp))
-         (let ((completion-auto-help 'always)
-               completion-auto-select)
-           (unwind-protect
-               (apply complete args)
-             ($-hide-completions)))
-       (apply complete args)))
-  (add-function :around completion-in-region-function #'my/$-quiet-completion-in-region)
-  (setq completion-auto-help nil)
+  (setq completion-auto-help 'always
+        completion-auto-select nil)
+  (advice-add 'completion-at-point :after #'minibuffer-hide-completions)
 
   ;;;; Variable Pitch
   (add-hook '$-inactive-mode-hook #'variable-pitch-mode))
