@@ -214,6 +214,17 @@
 
   ;; TODO modify xfk to accept a list to try for movement with "h" and ";"
 
+  ;;;; Help
+  !(defun my/$-where-is (orig command &optional keymap &rest args)
+     "Include Xah's command map in ordinary binding lookups."
+     (apply orig command
+            (if (and (null keymap)
+                     (bound-and-true-p xah-fly-keys))
+                (cons xah-fly-command-map (current-active-maps))
+              keymap)
+            args))
+  (advice-add 'where-is-internal :around #'my/$-where-is)
+
   ($))
 
 ;;; Modus Themes
