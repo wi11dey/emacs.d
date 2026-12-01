@@ -1,11 +1,13 @@
 ;;; llm-fringe.el --- Mark LLM-written lines in the fringe -*- lexical-binding: t -*-
 ;; -*- start of LLM written code -*-
 
+;; -*- end of LLM written code -*-
 ;; Author: Will Dey
 ;; Maintainer: Will Dey
 ;; Version: 1.0.0
 ;; Package-Requires: ((emacs "27.1"))
-;; Keywords: convenience
+;; Keywords:
+;; -*- start of LLM written code -*-
 
 ;; This file is not part of GNU Emacs
 
