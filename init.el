@@ -504,44 +504,6 @@
   ;;;;; Programming modes
   (add-hook 'prog-mode-hook @'$))
 
-;;; Company
-;; TODO enable wherever `completion-in-region' can work
-(p@ckage company
-  ;;;; Build
-  ~(straight-use-package '$)
-  ~^
-
-  ;;;; Lighter
-  (setq $-lighter nil)
-
-  ;;;; Delay
-  (setq $-idle-delay 0.25)
-
-  ;;;; Prefix length
-  (setq $-minimum-prefix-length 2)
-
-  ;;;; Wrap around
-  (setq $-selection-wrap-around t)
-
-  ;;;; Quickhelp
-  ;; TODO
-  (p@ckage $-quickhelp
-    ;;;;; Build
-    ~(straight-use-package '$))
-
-  ;;;; Frontend
-  (setq $-frontends (list @'$-preview-frontend))
-
-  ;;;; Enable
-  ;;;;; Programming modes
-  (add-hook 'prog-mode-hook @'$-mode)
-
-  ;;;; Keybindings
-  (keymap-unset $-active-map "RET")
-  ;;;;; Tab completion
-  (keymap-set $-active-map "TAB" @'$-complete)
-  (keymap-set $-active-map "<tab>" @'$-complete))
-
 ;;; Goto Last Change
 (p@ckage goto-last-change
   ;;;; Build
@@ -734,9 +696,6 @@
   ~(straight-use-package '$)
   ~^
 
-  ;;;; Completion in region
-  (setq completion-in-region-function @'$-completion-in-region)
-
   ;;;; Keybindings
   (keymap-global-set "C-c j" @'$-outline)
   (keymap-global-set "<remap> <switch-to-buffer>" @'$-buffer)
@@ -753,6 +712,13 @@
   (p@ckage $-org
     (with-eval-after-load 'org
       (keymap-set org-mode-map "C-c j" @'$-heading))))
+
+;;; Icomplete
+(p@ckage icomplete
+  ~^
+
+  ;;;; In buffer
+  (add-hook 'completion-in-region-mode-hook @'$--in-region-setup))
 
 ;;; Isearch
 (p@ckage isearch
@@ -1191,6 +1157,9 @@
 
 ;;; Minibuffer
 (p@ckage minibuffer
+  ;;;; Completions buffer
+  (setq completion-auto-help nil)
+
   ;;;; Variable Pitch
   (add-hook '$-inactive-mode-hook #'variable-pitch-mode))
 
@@ -2028,8 +1997,7 @@ See also Info node `(eshell)Top'."
 
     ;;;;; History
     ;;;;;; Disable
-    _(define-advice $--write-input-ring (:override (&rest _ignored) my/disable-history)
-       nil))
+    _(define-advice $--write-input-ring (:override (&rest _ignored) my/disable-history)))
 
   ;;;; Guile
   (p@ckage $-guile
