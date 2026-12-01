@@ -184,6 +184,9 @@
   ;;;; Load
   !^
 
+  ;;;; Mode line
+  (delight '$)
+
   ;;;; Emacsclient
   (add-hook 'server-after-make-frame-hook #'xah-fly-command-mode-activate)
 
@@ -412,6 +415,9 @@
 
 ;;; Visual Line
 (p@ckage visual-line
+  ;;;; Mode line
+  (delight '$-mode nil t)
+
   ;;;; Ignore modes
   (defvar my/$-ignore-modes nil
     "List of major modes for which Visual Line mode should never be enabled.")
@@ -456,6 +462,9 @@
 ;;; Subword
 (p@ckage subword
   !^
+
+  ;;;; Mode line
+  (delight '$-mode nil '$)
 
   (global-$-mode))
 
@@ -715,6 +724,11 @@
   (p@ckage $-org
     (with-eval-after-load 'org
       (keymap-set org-mode-map "C-c j" @'$-heading))))
+
+;;; Which Key
+(p@ckage which-key
+  ;;;; Mode line
+  (delight '$-mode nil '$))
 
 ;;; Icomplete
 (p@ckage icomplete
@@ -1182,6 +1196,9 @@
   ;;;; Build
   ~(straight-use-package '$)
   !^
+
+  ;;;; Mode line
+  (delight '$-mode nil '$)
 
   (setq $-blink-when-window-scrolls nil
         $-color (face-background 'cursor nil t))
@@ -2488,8 +2505,13 @@ See also Info node `(eshell)Top'."
   ~(straight-use-package '$)
   ~^
 
+  ;;;; Mode line
+  (delight '$-completion-mode nil '$-completion)
+  (delight '$-ui-mode nil '$-ui)
+
   (setq $-header-style nil
         $-show-welcome-message nil
+        $-chat-mode-enabled nil
         $-context-sources '(region)
         $-preferred-agent-config 'codex)
 
