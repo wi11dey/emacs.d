@@ -1264,18 +1264,6 @@
   ;;;; Enable
   !^)
 
-;;; Async
-(p@ckage async
-  ;;;; Build
-  ~(straight-use-package '$)
-
-  ;;;; Bytecomp
-  (p@ckage $-bytecomp
-    !^
-
-    ;;;;; Enable
-    ($-package-mode)))
-
 ;;; Project
 (p@ckage project
   ;;;; History
