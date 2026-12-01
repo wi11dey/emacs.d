@@ -763,7 +763,6 @@
 
 ;;; Smartparens
 ;; TODO set appropriate xah-fly-keys remappings and make it act like paredit
-;; TODO switch to paredit for lisp
 (p@ckage smartparens
   ;;;; Build
   ~(straight-use-package '$)
@@ -773,6 +772,9 @@
   (require '$-config)
 
   ;;;; Enable
+  ;; Use Paredit for Lisp:
+  (add-to-list 'sp-ignore-modes-list 'emacs-lisp-mode)
+  (add-to-list 'sp-ignore-modes-list 'lisp-interaction-mode)
   ($-global-strict-mode)
 
   ;;;; Keybindings
@@ -786,6 +788,14 @@
   (keymap-set $-mode-map "C-M-n" #'sp-next-sexp)
   (keymap-set $-mode-map "C-M-p" #'sp-previous-sexp)
   (keymap-set $-mode-map "C-M-e" #'sp-up-sexp))
+
+;;; Paredit
+(p@ckage paredit
+  ;;;; Build
+  ~(straight-use-package '$)
+
+  ;;;; Enable
+  (add-hook 'emacs-lisp-mode-hook @'enable-$-mode))
 
 ;;; Eval Expression
 (p@ckage eval-expression
