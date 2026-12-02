@@ -24,15 +24,6 @@
 ;;; Commentary:
 ;; -*- start of LLM written code -*-
 
-;; Hide comment lines containing literal LLM markers and mark the
-;; intervening lines in the left fringe, giving diff-hl precedence.
-;; Markers must follow the current mode's comment prefix on their own lines.
-;; Blocks must not be nested.
-;; Incomplete pairs are left visible.  `llm-fringe-mark' merges marked
-;; regions; `llm-fringe-unmark' clears a region, splitting blocks as needed.
-;; Both commands require an active selection.
-;; Editing a marked line automatically unmarks it after the command.
-
 ;;; Code:
 
 (require 'font-lock)
@@ -72,7 +63,12 @@ Toggle `llm-fringe-mode' after changing this value."
 
 (defvar-local llm-fringe--changed-lines nil
   "Pairs of markers bounding lines edited during the current command.")
+;; -*- end of LLM written code -*-
 
+(define-fringe-bitmap 'llm
+  [#b00000111] nil nil '(top :periodic))
+
+;; -*- start of LLM written code -*-
 (defconst llm-fringe--keywords
   `((llm-fringe--match
      (0 '(face nil font-lock-multiline t))
@@ -80,7 +76,9 @@ Toggle `llm-fringe-mode' after changing this value."
      (2 '(face nil line-prefix
                ,(propertize " " 'display
                             '((when (not (llm-fringe--diff-hl-p buffer-position))
-                                left-fringe vertical-bar llm-fringe)
+                                ;; -*- end of LLM written code -*-
+                                left-fringe llm llm-fringe)
+                              ;; -*- start of LLM written code -*-
                               (space :width 0)))))
      (3 '(face nil invisible llm-fringe))))
   "Font Lock rules for complete marker pairs and their contents.")
@@ -172,10 +170,13 @@ Search backwards when BACKWARD is non-nil.  Match includes the comment prefix."
         (unless buffer-read-only
           (save-match-data
             (dolist (range ranges)
+              ;; -*- end of LLM written code -*-
               (when (< (car range) (cdr range))
-                ;; -*- end of LLM written code -*-
-                (llm-fringe-mark :unmark (car range) (cdr range))))))
-      ;; -*- start of LLM written code -*-
+                (let ((modified (buffer-modified-p)))
+                  (unwind-protect
+                      (llm-fringe-mark :unmark (car range) (cdr range))
+                    ;; -*- start of LLM written code -*-
+                    (restore-buffer-modified-p modified)))))))
       (dolist (range ranges)
         (set-marker (car range) nil)
         (set-marker (cdr range) nil)))))
