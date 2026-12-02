@@ -206,6 +206,7 @@
   ;; Always use normal `kill-current-buffer':
   (keymap-global-set "<remap> <xah-save-close-current-buffer>" #'kill-current-buffer)
   (keymap-global-set "<remap> <xah-close-current-buffer>" #'kill-current-buffer)
+  (keymap-global-set "<remap> <xah-reformat-lines>" #'fill-paragraph)
 
   ;; TODO modify xfk to accept a list to try for movement with "h" and ";"
 
