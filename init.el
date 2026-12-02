@@ -737,6 +737,10 @@
   ;;;; In buffer
   (setq $-in-buffer t)
 
+  ;;;; TAB to accept
+  (keymap-set $-minibuffer-map "TAB" #'$-force-complete-and-exit)
+  (keymap-set $-minibuffer-map "<tab>" #'$-force-complete-and-exit)
+
   ;;;; Enable
   ($-mode)
 
