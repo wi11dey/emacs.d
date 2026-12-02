@@ -1,13 +1,10 @@
 ;;; llm-fringe.el --- Mark LLM-written lines in the fringe -*- lexical-binding: t -*-
-;; -*- start of LLM written code -*-
 
-;; -*- end of LLM written code -*-
 ;; Author: Will Dey
 ;; Maintainer: Will Dey
 ;; Version: 1.0.0
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords:
-;; -*- start of LLM written code -*-
 
 ;; This file is not part of GNU Emacs
 
@@ -25,6 +22,7 @@
 ;; see <http://www.gnu.org/licenses/>.
 
 ;;; Commentary:
+;; -*- start of LLM written code -*-
 
 ;; Hide comment lines containing literal LLM markers and mark the
 ;; intervening lines in the left fringe, giving diff-hl precedence.
@@ -175,7 +173,9 @@ Search backwards when BACKWARD is non-nil.  Match includes the comment prefix."
           (save-match-data
             (dolist (range ranges)
               (when (< (car range) (cdr range))
-                (llm-fringe--set-region (car range) (cdr range) nil)))))
+                ;; -*- end of LLM written code -*-
+                (llm-fringe-mark :unmark (car range) (cdr range))))))
+      ;; -*- start of LLM written code -*-
       (dolist (range ranges)
         (set-marker (car range) nil)
         (set-marker (cdr range) nil)))))
@@ -209,11 +209,15 @@ Editing marked lines automatically unmarks them after the command."
   (save-restriction
     (widen)
     (font-lock-flush)))
+;; -*- end of LLM written code -*-
 
-(defun llm-fringe--set-region (beg end marked)
-  "Set whole lines intersecting BEG..END to MARKED, preserving other spans."
+;;;###autoload
+(defun llm-fringe-mark (unmark beg end)
+  "Mark lines between BEG and END, inclusive, as LLM-generated.
+With prefix arg UNMARK, unmarks the region as LLM-generated."
+  (interactive "P\nr")
+;; -*- start of LLM written code -*-
   (barf-if-buffer-read-only)
-  (unless (< beg end) (user-error "Select a nonempty region"))
   (save-excursion
     (save-restriction
       (widen)
@@ -227,11 +231,11 @@ Editing marked lines automatically unmarks them after the command."
           (push (list (match-beginning 1) (match-end 1)
                       (match-beginning 3) (match-end 3))
                 blocks)
-          (when (and marked (<= (match-beginning 0) beg)
+          (when (and (not unmark) (<= (match-beginning 0) beg)
                      (<= end (match-end 0)))
             (setq covered t)))
         (unless covered
-          (when marked
+          (when (not unmark)
             ;; Merge touching blocks in both directions, including chains.
             (dolist (pass (list (reverse blocks) blocks))
               (pcase-dolist (`(,open ,_ ,_ ,after) pass)
@@ -242,7 +246,7 @@ Editing marked lines automatically unmarks them after the command."
             (when (and (< open end) (< beg after))
               (push (cons open body) deletions)
               (push (cons close after) deletions)
-              (unless marked
+              (unless (not unmark)
                 (when (< body beg)
                   (push (cons (copy-marker body) (copy-marker (min beg close))) ranges))
                 (when (< end close)
@@ -259,36 +263,16 @@ Editing marked lines automatically unmarks them after the command."
               (dolist (range (sort ranges (lambda (a b) (> (car a) (car b)))))
                 (when (< (car range) (cdr range))
                   (dolist (boundary (list (cons (cdr range) llm-fringe-end-marker)
-                                         (cons (car range) llm-fringe-start-marker)))
+                                          (cons (car range) llm-fringe-start-marker)))
                     (goto-char (car boundary))
                     (unless (bolp) (insert "\n"))
                     (let ((pos (point))
                           (comment-style 'plain))
                       (insert (cdr boundary) "\n")
-                      (comment-region pos (1- (point))))))))))))))
-
-;;;###autoload
-(defun llm-fringe-mark (beg end)
-  "Mark whole lines intersecting BEG..END, merging existing marked spans.
-Require an active region; insert markers using the current comment syntax."
-  (interactive (if (use-region-p)
-                   (list (region-beginning) (region-end))
-                 (user-error "Select a nonempty region")))
-  (llm-fringe--set-region beg end t)
-  (unless llm-fringe-mode (llm-fringe-mode 1))
-  (setq deactivate-mark nil))
-
-;;;###autoload
-(defun llm-fringe-unmark (beg end)
-  "Unmark whole lines intersecting BEG..END, splitting blocks as needed.
-Require an active region and preserve all non-marker text."
-  (interactive (if (use-region-p)
-                   (list (region-beginning) (region-end))
-                 (user-error "Select a nonempty region")))
-  (llm-fringe--set-region beg end nil)
+                      (comment-region pos (1- (point)))))))))))))
+;; -*- end of LLM written code -*-
   (setq deactivate-mark nil))
 
 (provide 'llm-fringe)
 
-;; -*- end of LLM written code -*-
 ;;; llm-fringe.el ends here
