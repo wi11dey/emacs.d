@@ -121,7 +121,6 @@
     ;;;; Info
     (setq Info-additional-directory-list straight-built)))
 
-;;; p@ckage
 (eval-when-compile
   (straight-use-package '(p@ckage :type git :host github :repo "wi11dey/p-ckage"))
   (require 'p@ckage))
@@ -132,7 +131,6 @@
   ;; Allow requiring p@ckage from local eval:
   (push '(require '$) safe-local-eval-forms))
 
-;;; Exec Path From Shell
 (p@ckage exec-path-from-shell
   ;;;; Build
   ~(straight-use-package '$)
@@ -141,13 +139,11 @@
   (when (memq window-system '(mac ns x))
     (@$-initialize)))
 
-;;; Compat
 (p@ckage compat
   ;;;; Build
   ~(straight-use-package '$)
   ~^)
 
-;;; No Littering
 (p@ckage no-littering
   ;;;; Build
   ~(straight-use-package '$)
@@ -156,7 +152,6 @@
   ;;;; Backups
   ($-theme-backups))
 
-;;; Delight
 (p@ckage delight
   ;;;; Build
   ~(straight-use-package '$)
@@ -167,7 +162,6 @@
 ;; Bootstrapped.
 
 
-;;; Xah Fly Keys
 ;; FIXME properly respect `delete-selection-temporary-region'
 (p@ckage xah-fly-keys
   ;;;; Modifier keys
@@ -223,7 +217,6 @@
 
   ($))
 
-;;; Modus Themes
 (p@ckage modus-themes
   ;;;; Build
   ~(straight-use-package '$)
@@ -242,7 +235,6 @@
       (load-theme 'modus-vivendi-tinted :no-confirm)
     (load-theme 'modus-operandi-tinted :no-confirm)))
 
-;;; Symb0l
 (p@ckage symb0l
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "wi11dey/symb0l"))
@@ -253,13 +245,11 @@
   ;;;; Enable
   ($-mode))
 
-;;; Novice
 (p@ckage novice
   ;;;; Disable
   ;; Enable all commands:
   (setq disabled-command-function nil))
 
-;;; Emacs
 (p@ckage emacs
   ;;;; Graphical display
   ;; xdisp
@@ -291,12 +281,10 @@
   ;;;; Fill column
   (setq-default fill-column 80))
 
-;;; Blink Cursor
 (p@ckage blink-cursor
   ;;;; Disable
   ($-mode -1))
 
-;;; Save
 (p@ckage save
   ;;;; Final newline
   (p@ckage require-final-newline
@@ -314,7 +302,6 @@
      t)
   (add-hook 'kill-buffer-query-functions #'my/prompt-before-killing-buffer))
 
-;;; Keyboard
 (p@ckage keyboard
   ;;;; Print screen key
   ;; Sometimes, the print screen key is put where the right alt key usually is (next to right control key), so make print screen act as a alt key as well:
@@ -335,11 +322,9 @@
   (when (boundp 'mac-option-modifier)
     (setq mac-option-modifier 'meta)))
 
-;;; Paragraphs
 (p@ckage paragraphs
   (setq sentence-end-double-space nil))
 
-;;; Files
 (p@ckage files
   ;;;; Windows
   ;;;;; File attributes
@@ -358,13 +343,11 @@
           kept-new-versions 3
           delete-old-versions t)))
 
-;;; Mouse
 (p@ckage mouse
   ;;;; Yank
   ;; Don't paste on middle-click:
   (keymap-global-unset "<mouse-2>"))
 
-;;; Menu Bar
 (p@ckage menu-bar
   ;;;; Disable
   ($-mode -1))
@@ -393,7 +376,6 @@
 ;;    #b00000101
 ;;    #b00000101])
 
-;;; Custom
 (p@ckage custom
   ~(require 'cus-edit)
 
@@ -401,7 +383,6 @@
         $-raised-buttons t)
   (load $-file 'noerror))
 
-;;; Tool Bar
 (p@ckage tool-bar
   ;;;; Disable
   ($-mode (if (eq window-system 'mac) 1 -1)))
@@ -414,7 +395,6 @@
 (setq suggest-key-bindings 5
       echo-keystrokes 0.5)
 
-;;; Visual Line
 (p@ckage visual-line
   ;;;; Mode line
   (delight '$-mode nil t)
@@ -437,7 +417,6 @@
   ;;;; Enable
   (global-$-mode))
 
-;;; Scroll Bar
 (p@ckage scroll-bar
   ;;;; Width
   (set-frame-parameter nil '$-width 12)
@@ -445,7 +424,6 @@
   ;;;; Disable
   ($-mode -1))
 
-;;; Adaptive Wrap
 ;; TODO make adaptive wrap better by replacing tabs with a space with an :align-to property that aligns to wherever the last tab ended
 (p@ckage adaptive-wrap
   ;;;; Build
@@ -460,7 +438,6 @@
                        -1)))
   (add-hook 'visual-line-mode-hook #'my/$-on-visual-line-mode))
 
-;;; Subword
 (p@ckage subword
   !^
 
@@ -469,7 +446,6 @@
 
   (global-$-mode))
 
-;;; Aggressive Indent
 (p@ckage aggressive-indent
   ;;;; Build
   ~(straight-use-package '$)
@@ -489,7 +465,6 @@
   ;;;; Enable
   (global-$-mode))
 
-;;; Text Scale
 (p@ckage text-scale
   !((autoload '$-mode "face-remap" nil t)
     (defun my/$-reset ()
@@ -501,7 +476,6 @@
   (keymap-set global-map "C-x C--" #'$-decrease)
   (keymap-set global-map "C-x C-0" #'my/$-reset))
 
-;;; Rainbow
 (p@ckage rainbow-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -517,7 +491,6 @@
   ;;;;; Programming modes
   (add-hook 'prog-mode-hook @'$))
 
-;;; Goto Last Change
 (p@ckage goto-last-change
   ;;;; Build
   ~(straight-use-package '$)
@@ -525,7 +498,6 @@
   ;; TODO keybindings
   )
 
-;;; LS Lisp
 (p@ckage ls-lisp
   !^
 
@@ -552,7 +524,6 @@
   (defvar dired-hacks-datetime-regexp)
   !(setq dired-hacks-datetime-regexp my/$-time-regexp))
 
-;;; Ispell
 (p@ckage ispell
   ~^
 
@@ -563,7 +534,6 @@
                              ((executable-find "ispell")
                               "ispell"))))
 
-;;; Flyspell
 (p@ckage flyspell
   ;;;; Enable
   ;;;;; Programming modes
@@ -571,7 +541,6 @@
   ;;;;; Text modes
   (add-hook 'text-mode-hook #'$-mode))
 
-;;; Form Feed
 (p@ckage form-feed
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "emacsmirror/form-feed"))
@@ -586,7 +555,6 @@
   ;;;;; Help
   (add-hook 'help-mode-hook @'$-mode))
 
-;;; Battery
 (p@ckage battery
   ~^
 
@@ -599,7 +567,6 @@
   ;;;; Enable
   (display-$-mode))
 
-;;; VC
 (p@ckage vc
   ;;;; Backup files
   ;; Backup files are stored in .emacs.d, not in the original directory, so make backups of files even under version control:
@@ -608,7 +575,6 @@
   ;;;; Follow symbolic links
   (setq $-follow-symlinks t))
 
-;;; Expand Region
 (p@ckage expand-region
   ;;;; Build
   ~(straight-use-package '$)
@@ -623,7 +589,6 @@
     (keymap-set xah-fly-command-map "8" @'er/$)
     (keymap-set xah-fly-command-map "*" @'er/contract-region)))
 
-;;; Multiple Cursors
 ;; TODO does not work with symb0l yet -- unread-command-events issue?
 (p@ckage multiple-cursors
   ;;;; Build
@@ -638,7 +603,6 @@
     ;;;;; Keybindings
     (keymap-set global-map "C-x SPC" @'set-rectangular-region-anchor)))
 
-;;; Orderless
 (p@ckage orderless
   ;;;; Build
   ~(straight-use-package '$)
@@ -651,7 +615,6 @@
         ;; Keep file path expansion and TRAMP completion working.
         completion-category-overrides '((file (styles basic partial-completion)))))
 
-;;; Vertico
 (p@ckage vertico
   ;;;; Build
   ~(straight-use-package '$)
@@ -695,7 +658,6 @@
     (keymap-set vertico-map "M-DEL" @'$-delete-word)
     (add-hook 'rfn-eshadow-update-overlay-hook @'$-tidy)))
 
-;;; Marginalia
 (p@ckage marginalia
   ;;;; Build
   ~(straight-use-package '$)
@@ -704,7 +666,6 @@
   ;;;; Enable
   ($-mode))
 
-;;; Consult
 (p@ckage consult
   ;;;; Build
   ~(straight-use-package '$)
@@ -727,12 +688,10 @@
     (with-eval-after-load 'org
       (keymap-set org-mode-map "C-c j" @'$-heading))))
 
-;;; Which Key
 (p@ckage which-key
   ;;;; Mode line
   (delight '$-mode nil '$))
 
-;;; Icomplete
 (p@ckage icomplete
   !^
 
@@ -749,7 +708,6 @@
   ;; Use Vertico for minibuffer completion:
   (remove-hook 'minibuffer-setup-hook #'$-minibuffer-setup))
 
-;;; Isearch
 (p@ckage isearch
   ;;;; Count matches
   (setq $-lazy-count t
@@ -761,7 +719,6 @@
   (keymap-global-set "<remap> <isearch-forward>"  #'$-forward-regexp)
   (keymap-global-set "<remap> <isearch-backward>" #'$-backward-regexp))
 
-;;; Isearch MB
 ;; TODO switch to phi-search entirely
 (p@ckage isearch-mb
   ;;;; Build
@@ -778,10 +735,8 @@
   ;;;; Enable
   ($-mode))
 
-;;; Semantic
 (p@ckage semantic)
 
-;;; Smartparens
 ;; TODO set appropriate xah-fly-keys remappings and make it act like paredit
 (p@ckage smartparens
   ;;;; Build
@@ -809,7 +764,6 @@
   (keymap-set $-mode-map "C-M-p" #'sp-previous-sexp)
   (keymap-set $-mode-map "C-M-e" #'sp-up-sexp))
 
-;;; Paredit
 (p@ckage paredit
   ;;;; Build
   ~(straight-use-package '$)
@@ -817,7 +771,6 @@
   ;;;; Enable
   (add-hook 'emacs-lisp-mode-hook @'enable-$-mode))
 
-;;; Eval Expression
 (p@ckage eval-expression
   ;;;; Eval expression
   ;;;;; Smartparens
@@ -827,7 +780,6 @@
      (sp-update-local-pairs '(:open "'" :close nil :actions nil)))
   (add-hook '$-minibuffer-setup-hook #'my/$-sp-local-pairs))
 
-;;; Show Paren
 (p@ckage show-paren
   !(require 'paren)
 
@@ -846,7 +798,6 @@
        (apply oldfun args)))
   (add-function :around $-data-function #'my/$-data-function))
 
-;;; Smart Quotes
 (p@ckage smart-quotes
   ;;;; Build
   ~(straight-use-package '$)
@@ -870,7 +821,6 @@
   ;;;;; Text modes
   (add-hook 'text-mode-hook @'turn-on-$))
 
-;;; Undo Tree
 (p@ckage undo-tree
   ;;;; Build
   ~(straight-use-package '$)
@@ -899,12 +849,10 @@
   ;;;; Enable
   (global-$-mode))
 
-;;; NNReddit
 (p@ckage nnreddit
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "paul-issartel/nnreddit")))
 
-;;; Transient
 (p@ckage transient
   ;;;; Build
   ~(require '$ nil :noerror)
@@ -920,17 +868,14 @@
   ;; Show everything:
   (setq $-default-level 7))
 
-;;; Perspective
 (p@ckage perspective
   ;;;; Build
   ~(straight-use-package '$))
 
-;;; WGrep
 (p@ckage wgrep
   ;;;; Build
   ~(straight-use-package '$))
 
-;;; Whitespace
 (p@ckage whitespace
   ~^
 
@@ -949,7 +894,6 @@
                                       [?\s ?» ?\C-i]
                                       [?\\    ?\C-i]))))
 
-;;; Outline Minor Faces
 (p@ckage outline-minor-faces
   ;;;; Build
   ~(straight-use-package '$)
@@ -959,7 +903,6 @@
   ;;;;; Outline Minor
   (add-hook 'outline-minor-mode-hook @'$-mode))
 
-;;; SQLUp
 (p@ckage sqlup-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -970,14 +913,12 @@
   ;;;;; SQLi
   (add-hook 'sql-interactive-mode-hook @'$))
 
-;;; ANSI Color
 (p@ckage ansi-color
   ~^
 
   ;;;; Compile
   (add-hook 'compilation-filter-hook @'$-compilation-filter))
 
-;;; Flycheck
 (p@ckage flycheck
   ;;;; Build
   ~(straight-use-package '$)
@@ -991,7 +932,6 @@
 
   (global-$-mode))
 
-;;; Macrostep
 (p@ckage macrostep
   ;;;; Build
   ~(straight-use-package '$)
@@ -999,7 +939,6 @@
   ;; TODO setup
   )
 
-;;; Diff HL
 (p@ckage diff-hl
   ;;;; Build
   ~(straight-use-package '$)
@@ -1031,7 +970,6 @@
   ;;;; Magit
   (add-hook 'magit-post-refresh-hook #'$-magit-post-refresh))
 
-;;; Pwdgen
 (p@ckage pwdgen
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "wi11dey/pwdgen.el"))
@@ -1041,12 +979,10 @@
 
   @$)
 
-;;; Variable Pitch Table
 (p@ckage vpt
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "larsmagne/vpt.el")))
 
-;;; URL
 (p@ckage url
   ;;;; Cookies
   (p@ckage $-cookie
@@ -1057,7 +993,6 @@
           ;; Reject all cookies for now:
           $-untrusted-urls '(".*"))))
 
-;;; SHR
 (p@ckage shr
   ~^
 
@@ -1067,19 +1002,16 @@
   ;;;; Inline images
   (setq $-max-inline-image-size '(0.5 . 2.0)))
 
-;;; View
 (p@ckage view
   ~^
 
   ;;;; Disable
   (setq $-mode-map nil))
 
-;;; DelSel
 (p@ckage delsel
   ;;;; Temporary region
   (setq delete-selection-temporary-region 'selection))
 
-;;; Sysyphus
 (p@ckage sysyphus
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "wi11dey/sysyphus.el"))
@@ -1090,26 +1022,22 @@
   (global-set-key [XF86MonBrightnessUp]   @'$-brightness-up)
   (global-set-key [XF86MonBrightnessDown] @'$-brightness-down))
 
-;;; Warnings
 (p@ckage warnings
   ;;;; Suppressed
   ;;;;; Compilation
   ;; Don't popup compilation warnings (they will still be logged):
   (add-to-list 'warning-suppress-types '(comp)))
 
-;;; Comp
 (p@ckage comp
   ;;;; Speed
   !(setq native-$-speed 3))
 
-;;; TOTP
 (p@ckage totp
   ;;;; Build
   ~(straight-use-package '$)
 
   @$)
 
-;;; Xref
 (p@ckage xref
   ;;;; Completing read
   ;; Select definitions from minibuffer rather than real buffer:
@@ -1117,7 +1045,6 @@
 
   (keymap-global-set "C-M-?" #'$-find-references-and-replace))
 
-;;; Dumb Jump
 (p@ckage dumb-jump
   ;;;; Build
   ~(straight-use-package '$)
@@ -1132,12 +1059,10 @@
   ;;;; Xref
   (add-hook 'xref-backend-functions @'$-xref-activate))
 
-;;; XWWP
 (p@ckage xwwp
   ;;;; Build
   ~(straight-use-package '$))
 
-;;; Avy
 (p@ckage avy
   ;;;; Build
   ~(straight-use-package '$)
@@ -1145,7 +1070,6 @@
   ;;;; Keybindings
   (keymap-global-set "C-j" @'$-goto-char))
 
-;;; Jimport
 (p@ckage jimport
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "wi11dey/jimport"))
@@ -1157,7 +1081,6 @@
   ;;;; Enable
   ($-mode))
 
-;;; Palantir Java Style
 (p@ckage palantir-java-style
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "wi11dey/palantir-java-style"))
@@ -1165,7 +1088,6 @@
   ;;;; Enable
   !^)
 
-;;; Project
 (p@ckage project
   ;;;; History
   ;;;;; Disable
@@ -1175,13 +1097,11 @@
   _(define-advice $--write-project-list (:override (&rest _ignored) my/disable-history)
      nil))
 
-;;; TRAMP
 (p@ckage tramp
   ;;;; History
   ;;;;; Disable
   (setq $-persistency-file-name nil))
 
-;;; HL Todo
 (p@ckage hl-todo
   ;;;; Build
   ~(straight-use-package '$)
@@ -1189,7 +1109,6 @@
   ;; TODO setup
   )
 
-;;; Valign
 (p@ckage valign
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "casouri/valign"))
@@ -1197,7 +1116,6 @@
   ;; TODO setup
   )
 
-;;; Beacon
 (p@ckage beacon
   ;;;; Build
   ~(straight-use-package '$)
@@ -1215,7 +1133,6 @@
 ;; Major modes below.
 
 
-;;; Minibuffer
 (p@ckage minibuffer
   ;;;; Completions window
   (setq completion-auto-help 'always
@@ -1225,7 +1142,6 @@
   ;;;; Variable Pitch
   (add-hook '$-inactive-mode-hook #'variable-pitch-mode))
 
-;;; AUCTeX
 (p@ckage auctex
   ;;;; Build
   ~(straight-use-package '$)
@@ -1259,11 +1175,9 @@
                               (expand-file-name
                                (TeX-active-master (TeX-output-extension)))))))))
 
-;;; Calculator
 (p@ckage calculator
   (keymap-set global-map "<XF86Calculator>" #'$))
 
-;;; REST Client
 (p@ckage restclient
   ;;;; Build
   ~(straight-use-package '$)
@@ -1274,7 +1188,6 @@
 
   @$-mode)
 
-;;; Text
 (p@ckage text
   ;;;; Auto mode
   ;; Try Text mode for files with all-uppercase filenames:
@@ -1283,7 +1196,6 @@
                      #'$-mode)
                :append))
 
-;;; Dired
 (p@ckage dired
   ~^
 
@@ -1393,7 +1305,6 @@
     (defvar $-ignore-compressed-flag)
     (setq $-ignore-compressed-flag nil)))
 
-;;; Eshell
 (p@ckage eshell
   ;;;; Terminal
   (p@ckage em-term
@@ -1425,7 +1336,6 @@
 
     _(add-to-list 'eshell-output-filter-functions @'eshell-truncate-buffer :append)))
 
-;;; EXWM
 ;; TODO disable symb0l for window class "IceCat"/"Firefox", window type (397)
 (p@ckage exwm
   ;;;; Build
@@ -1615,7 +1525,6 @@ See also Info node `(eshell)Top'."
   ;;;; Enable
   ($-wm-mode))
 
-;;; Free Keys
 (p@ckage free-keys
   ;;;; Build
   ~(straight-use-package '$)
@@ -1623,7 +1532,6 @@ See also Info node `(eshell)Top'."
 
   @$)
 
-;;; Ibuffer
 (p@ckage ibuffer
   ~^
 
@@ -1633,7 +1541,6 @@ See also Info node `(eshell)Top'."
   ;;;; Keybindings
   (keymap-set global-map "C-x C-b" #'$))
 
-;;; Org
 (p@ckage org
   ~(straight-use-package '($ :type git
                              :repo "https://code.orgmode.org/bzg/org-mode.git"
@@ -1776,7 +1683,6 @@ See also Info node `(eshell)Top'."
     ;;;;; Build
     ~(straight-use-package '$)))
 
-;;; WoMan
 (p@ckage woman
   ~^
 
@@ -1815,7 +1721,6 @@ See also Info node `(eshell)Top'."
      (untabify (point-min) (point-max)))
   (add-hook '$-post-format-hook #'my/$-untabify))
 
-;;; CalFW
 ;; TODO change to fork with cl-lib
 (p@ckage calfw
   ;;;; Build
@@ -1834,7 +1739,6 @@ See also Info node `(eshell)Top'."
 
   (keymap-set global-map "C-c c C-m" @'cfw:open-calendar-buffer))
 
-;;; Chess
 (p@ckage chess
   ;;;; Build
   ~(straight-use-package '$)
@@ -1868,7 +1772,6 @@ See also Info node `(eshell)Top'."
                           (?n . ?♞)
                           (?p . ?♟)))))
 
-;;; Gnus
 (p@ckage gnus
   ~^
 
@@ -1884,18 +1787,15 @@ See also Info node `(eshell)Top'."
   ;;;; Select methods
   (setq $-select-method '(nnnil "")))
 
-;;; Ledger
 (p@ckage ledger-mode
   ;;;; Build
   ~(straight-use-package '$))
 
-;;; Calendar
 (p@ckage calendar
   ;;;; Faces
   ;;;;; Fixed pitch
   (add-hook '$-mode-hook #'fixed-pitch-mode))
 
-;;; Magit
 (p@ckage magit
   ;;;; Build
   ~(straight-use-package '$)
@@ -1942,7 +1842,6 @@ See also Info node `(eshell)Top'."
     ;; TODO setup
     ))
 
-;;; Markdown
 (p@ckage markdown-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -1962,7 +1861,6 @@ See also Info node `(eshell)Top'."
   ;;;;; Julia
   _(add-to-list 'markdown-code-lang-modes (cons "julia" @'julia-mode)))
 
-;;; PDF Tools
 (p@ckage pdf-tools
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "vedang/pdf-tools"))
@@ -1984,7 +1882,6 @@ See also Info node `(eshell)Top'."
     _(define-advice $-popup-context-menu (:before () my/no-interactive-args)
        (interactive "@"))))
 
-;;; Grep
 (p@ckage grep
   ~^
 
@@ -1992,7 +1889,6 @@ See also Info node `(eshell)Top'."
   _(add-to-list '$-find-ignored-directories "node_modules")
   _(add-to-list '$-find-ignored-directories ".venv"))
 
-;;; WDired
 (p@ckage wdired
   ~^
 
@@ -2003,12 +1899,10 @@ See also Info node `(eshell)Top'."
   _(keymap-set $-mode-map "<remap> <read-only-mode>" @'$-exit) ; Was previously only bound directly to C-x C-q.
   )
 
-;;; Compile
 (p@ckage compile
   ;;;; Recompile
   (keymap-global-set "C-c C-a" @'recompile))
 
-;;; Emacs Lisp
 (p@ckage emacs-lisp
   ;;;; Indentation
   !(defun my/$-indent-spaces ()
@@ -2027,7 +1921,6 @@ See also Info node `(eshell)Top'."
   (setq elisp--local-variables-completion-table nil) ; Completing local variables causes macro expansion which can have side-effects on the editor.
   )
 
-;;; Tabulated List
 (p@ckage tabulated-list
   ;;;; Truncate lines
   !(defun my/$-truncate-lines ()
@@ -2038,7 +1931,6 @@ See also Info node `(eshell)Top'."
   ;;;; Variable Pitch
   (add-hook '$-mode-hook #'variable-pitch-mode))
 
-;;; Font Lock Studio
 (p@ckage font-lock-studio
   ;;;; Build
   ~(straight-use-package '$)
@@ -2046,7 +1938,6 @@ See also Info node `(eshell)Top'."
   ;; TODO setup
   )
 
-;;; Geiser
 (p@ckage geiser
   ;;;; Build
   ~(straight-use-package '$)
@@ -2066,7 +1957,6 @@ See also Info node `(eshell)Top'."
     ;;;;; Build
     ~(straight-use-package '$)))
 
-;;; Debian.el
 (p@ckage debian-el
   ;;;; Buid
   ~(straight-use-package '$)
@@ -2082,7 +1972,6 @@ See also Info node `(eshell)Top'."
                                             string-end)
                                         @'$-mode))))
 
-;;; Nov.el
 (p@ckage nov
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "emacsmirror/nov"))
@@ -2090,7 +1979,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".epub" string-end) @'$-mode)))
 
-;;; Julia
 (p@ckage julia-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2099,7 +1987,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".jl" string-end) @'$)))
 
-;;; EWW
 (p@ckage eww
   ~^
 
@@ -2135,11 +2022,9 @@ See also Info node `(eshell)Top'."
      (read-directory-name "Download to: "))
   (setq $-download-directory #'my/$-download-directory))
 
-;;; SGML
 (p@ckage sgml
   (put '$-basic-offset 'safe-local-variable #'integerp))
 
-;;; JS2
 (p@ckage js2-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2147,7 +2032,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".js" string-end) @'$)))
 
-;;; RJSX
 (p@ckage rjsx-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2155,7 +2039,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".jsx" string-end) @'$)))
 
-;;; TypeScript
 (p@ckage typescript-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2163,7 +2046,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".ts" string-end) @'$)))
 
-;;; Web
 ;; TODO use this for more use cases?
 (p@ckage web-mode
   ;;;; Build
@@ -2184,7 +2066,6 @@ See also Info node `(eshell)Top'."
                                           string-end)
                                       @'$)))
 
-;;; Rust
 (p@ckage rust-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2192,7 +2073,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".rs" string-end) @'$)))
 
-;;; DjVu
 (p@ckage djvu
   ;;;; Build
   ~(straight-use-package '$)
@@ -2208,7 +2088,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".djvu" string-end) @'$-dummy-mode)))
 
-;;; YAML
 (p@ckage yaml-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2236,7 +2115,6 @@ See also Info node `(eshell)Top'."
                                                  line-end)))
                                        @'$)))
 
-;;; Tuareg
 (p@ckage tuareg
   ;;;; Build
   ~(straight-use-package '$)
@@ -2255,7 +2133,6 @@ See also Info node `(eshell)Top'."
   (add-to-list 'interpreter-mode-alist (cons "ocamlrun" @'$-mode))
   (add-to-list 'interpreter-mode-alist (cons "ocaml" @'$-mode)))
 
-;;; Lua
 (p@ckage lua-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2266,7 +2143,6 @@ See also Info node `(eshell)Top'."
   ;;;; Interpreter mode
   (add-to-list 'interpreter-mode-alist (cons "lua" @'$)))
 
-;;; GAP
 (p@ckage gap-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2281,14 +2157,12 @@ See also Info node `(eshell)Top'."
   ;;;; Process
   @$-process)
 
-;;; Prog
 (p@ckage prog-mode
   ;;;; Faces
   ;;;;; Fixed pitch
   ;; (add-hook '$-hook #'fixed-pitch-mode)
   )
 
-;;; Rec
 (p@ckage rec-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2296,7 +2170,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".rec" string-end) @'$)))
 
-;;; Lean 4
 (p@ckage lean4-mode
   ;;;; Build
   ~(straight-use-package '($
@@ -2313,7 +2186,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ?. "lean" string-end) @'$)))
 
-;;; Probuf
 (p@ckage protobuf-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2321,7 +2193,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".proto" string-end) @'$)))
 
-;;; Proof General
 (p@ckage proof-general
   ;;;; Build
   ~(straight-use-package '$)
@@ -2331,7 +2202,6 @@ See also Info node `(eshell)Top'."
     ;;;; Auto mode
     (add-to-list 'auto-mode-alist (cons (rx ".v" string-end) @'$))))
 
-;;; Groovy
 (p@ckage groovy-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2344,7 +2214,6 @@ See also Info node `(eshell)Top'."
                                           string-end)
                                       @'$)))
 
-;;; Haskell
 (p@ckage haskell
   ;;;; Build
   ~(straight-use-package '$-mode)
@@ -2367,7 +2236,6 @@ See also Info node `(eshell)Top'."
                                              @'$-home))
   (add-to-list 'completion-ignored-extensions ".hi"))
 
-;;; Graphviz DOT
 (p@ckage graphviz-dot-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2379,7 +2247,6 @@ See also Info node `(eshell)Top'."
                                           string-end)
                                       @'$)))
 
-;;; Go
 (p@ckage go-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2387,7 +2254,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".go" string-end) @'$)))
 
-;;; HCL
 (p@ckage hcl-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2400,7 +2266,6 @@ See also Info node `(eshell)Top'."
                                           string-end)
                                       @'$)))
 
-;;; Calc
 (p@ckage calc
   ;;;; Literate
   (p@ckage literate-$-mode
@@ -2410,7 +2275,6 @@ See also Info node `(eshell)Top'."
     ;; TODO setup
     ))
 
-;;; Kubel
 (p@ckage kubel
   ;;;; Build
   ~(straight-use-package '$)
@@ -2418,7 +2282,6 @@ See also Info node `(eshell)Top'."
 
   @$)
 
-;;; Vala
 (p@ckage vala-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2431,7 +2294,6 @@ See also Info node `(eshell)Top'."
 					  string-end)
 				      @'$)))
 
-;;; Meson
 (p@ckage meson-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2445,7 +2307,6 @@ See also Info node `(eshell)Top'."
 					  string-end)
 				      @'$)))
 
-;;; PlantUML
 (p@ckage plantuml-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2460,7 +2321,6 @@ See also Info node `(eshell)Top'."
 					  string-end)
 				      @'$)))
 
-;;; Idris2
 (p@ckage idris2-mode
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "idris-community/idris2-mode"))
@@ -2472,7 +2332,6 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ?. "idr" string-end) @'$)))
 
-;;; Isar
 (p@ckage isar-mode
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "m-fleury/isar-mode"))
@@ -2489,13 +2348,11 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ?. "thy" string-end) @'$)))
 
-;;; Agda
 (p@ckage agda-mode
   (load-file
    (let ((coding-system-for-read 'utf-8))
      (shell-command-to-string "agda --emacs-mode locate"))))
 
-;;; Clojure
 (p@ckage clojure-mode
   ;;;; Build
   ~(straight-use-package '$)
@@ -2505,7 +2362,6 @@ See also Info node `(eshell)Top'."
   (add-to-list 'auto-mode-alist (cons (rx ?. (or "clj" "cljc") string-end) @'$))
   (add-to-list 'auto-mode-alist (cons (rx ?. (or "cljs") string-end) @'clojurescript-mode)))
 
-;;; Agent Shell
 (p@ckage agent-shell
   ;;;; Build
   ~(straight-use-package '$)
