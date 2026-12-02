@@ -1,4 +1,4 @@
-;;; llm-fringe.el --- Mark LLM-written lines in the fringe -*- lexical-binding: t; eval: (llm-fringe-mode 1) -*-
+;;; llm-fringe.el --- Mark LLM-written lines in the fringe -*- lexical-binding: t; eval: (llm-fringe-mode) -*-
 
 ;; Author: Will Dey
 ;; Maintainer: Will Dey
