@@ -645,6 +645,7 @@
 
   ;;;; Ignore order
   (setq completion-styles '($ basic)
+        $-matching-styles '($-literal $-regexp $-flex)
         completion-category-defaults nil
         ;; Keep file path expansion and TRAMP completion working.
         completion-category-overrides '((file (styles basic partial-completion)))))
