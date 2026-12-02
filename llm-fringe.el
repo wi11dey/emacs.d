@@ -1,4 +1,4 @@
-;;; llm-fringe.el --- Mark LLM-written lines in the fringe -*- lexical-binding: t; eval: (llm-fringe-mode) -*-
+;;; llm-fringe.el --- Mark LLM-written lines in the fringe -*- lexical-binding: t -*-
 
 ;; Author: Will Dey
 ;; Maintainer: Will Dey
@@ -94,23 +94,34 @@ Toggle `llm-fringe-mode' after changing this value."
                        (< (overlay-start overlay) end)))
                 (overlays-in beg end)))))
 
+(defvar-local llm-fringe--regexp-cache nil
+  "Marker regexps cached under the current comment syntax and marker strings.")
+
 (defun llm-fringe--search (markers limit &optional backward)
   "Find a comment line beginning with one of MARKERS, bounded by LIMIT.
 Search backwards when BACKWARD is non-nil.  Match includes the comment prefix."
-  (dolist (marker (list llm-fringe-start-marker llm-fringe-end-marker))
-    (when (or (equal marker "") (string-match-p (rx (any "\n\r")) marker))
-      (user-error "Markers must be nonempty single-line strings")))
   (comment-normalize-vars t)
   (when comment-start
-    (let ((case-fold-search nil))
-      (funcall (if backward #'re-search-backward #'re-search-forward)
-               (rx-to-string `(seq line-start (* (any " \t"))
-                                   (regexp ,comment-start-skip) (or ,@markers)))
-               limit t))))
+    (let ((key (list comment-start-skip llm-fringe-start-marker llm-fringe-end-marker))
+          (case-fold-search nil))
+      (unless (equal key (car llm-fringe--regexp-cache))
+        (dolist (marker (cdr key))
+          (when (or (equal marker "") (string-match-p (rx (any "\n\r")) marker))
+            (user-error "Markers must be nonempty single-line strings")))
+        (setq llm-fringe--regexp-cache (list key)))
+      (let ((regexp (cdr (assoc markers (cdr llm-fringe--regexp-cache)))))
+        (unless regexp
+          (setq regexp
+                (rx-to-string `(seq line-start (* (any " \t"))
+                                    (regexp ,comment-start-skip) (or ,@markers))))
+          (push (cons markers regexp) (cdr llm-fringe--regexp-cache)))
+        (funcall (if backward #'re-search-backward #'re-search-forward)
+                 regexp limit t)))))
 
-(defun llm-fringe--match (limit)
-  "Match a complete block before LIMIT, capturing markers and contents."
-  (when (llm-fringe--search (list llm-fringe-start-marker) limit)
+(defun llm-fringe--match (limit &optional start-limit)
+  "Match a complete block before LIMIT, capturing markers and contents.
+When START-LIMIT is non-nil, require the opening marker before it."
+  (when (llm-fringe--search (list llm-fringe-start-marker) (or start-limit limit))
     (let ((beg (line-beginning-position))
           (body (line-beginning-position 2)))
       (goto-char body)
@@ -202,12 +213,13 @@ Point movement and text-property changes do not trigger unmarking."
 ;;;###autoload
 (defun llm-fringe-mark (unmark beg end)
   "Mark lines between BEG and END, inclusive, as LLM-generated.
-With prefix arg UNMARK, unmarks the region as LLM-generated."
-  (interactive "P\nr")
+With prefix arg UNMARK, unmarks the region as LLM-generated.
+Interactively, use the active region or the current line."
+  (interactive (if (use-region-p)
+                   (list current-prefix-arg (region-beginning) (region-end))
+                 (list current-prefix-arg (line-beginning-position)
+                       (line-beginning-position 2))))
   (barf-if-buffer-read-only)
-  (if (not (use-region-p))
-      (setq beg (point)
-            (end (point))))
   ;; -*- start of LLM written code -*-
   (save-excursion
     (save-restriction
@@ -217,8 +229,15 @@ With prefix arg UNMARK, unmarks the region as LLM-generated."
       (goto-char beg)
       (setq beg (line-beginning-position))
       (let (blocks ranges deletions covered)
-        (goto-char (point-min))
-        (while (llm-fringe--match (point-max))
+        (if (not unmark)
+            (goto-char (point-min))
+          ;; Only the enclosing block and blocks starting in the region matter.
+          (goto-char beg)
+          (when (llm-fringe--search (list llm-fringe-start-marker llm-fringe-end-marker)
+                                   nil t)
+            (beginning-of-line)))
+        (while (and (or (not unmark) (< (point) end))
+                    (llm-fringe--match (point-max) (and unmark end)))
           (push (list (match-beginning 1) (match-end 1)
                       (match-beginning 3) (match-end 3))
                 blocks)
