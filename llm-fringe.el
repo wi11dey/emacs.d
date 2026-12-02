@@ -61,11 +61,12 @@ Toggle `llm-fringe-mode' after changing this value."
   '((t :inherit font-lock-constant-face))
   "Face for LLM-written lines' fringe indicators."
   :group 'llm-fringe)
+;; -*- end of LLM written code -*-
 
 (define-fringe-bitmap 'llm
   [#b00000111] nil nil '(top :periodic))
-
 ;; -*- start of LLM written code -*-
+
 (defconst llm-fringe--keywords
   `((llm-fringe--match
      (0 '(face nil font-lock-multiline t))
@@ -138,11 +139,12 @@ Search backwards when BACKWARD is non-nil.  Match includes the comment prefix."
           (setq font-lock-end (max end (line-beginning-position 2))))))
     (or (/= beg font-lock-beg) (/= end font-lock-end))))
 
-(defvar-local llm-fringe--modified-tick nil)
 ;; -*- end of LLM written code -*-
+(defvar-local llm-fringe--modified-tick nil)
 (defun llm-fringe--reset-tick ()
   (setq llm-fringe--modified-tick (buffer-chars-modified-tick)))
 
+;; -*- start of LLM written code -*-
 (defun llm-fringe--post-command ()
   "After a text change, unmark only the line where point ends up."
   (unless (eql llm-fringe--modified-tick (buffer-chars-modified-tick))
@@ -151,7 +153,7 @@ Search backwards when BACKWARD is non-nil.  Match includes the comment prefix."
       (unwind-protect
           (unless (or buffer-read-only
                       (memq this-command '(undo undo-start undo-only undo-redo
-                                           undo-tree-undo undo-tree-redo)))
+                                                undo-tree-undo undo-tree-redo)))
             (save-match-data
               (save-restriction
                 (widen)
@@ -161,7 +163,9 @@ Search backwards when BACKWARD is non-nil.  Match includes the comment prefix."
                     (llm-fringe-mark :unmark beg end))))))
         (restore-buffer-modified-p modified)
         (llm-fringe--reset-tick)))))
+;; -*- end of LLM written code -*-
 
+;; -*- start of LLM written code -*-
 ;;;###autoload
 (define-minor-mode llm-fringe-mode
   "Hide LLM marker lines and indicate their contents in the left fringe.
@@ -193,16 +197,14 @@ Point movement and text-property changes do not trigger unmarking."
   (save-restriction
     (widen)
     (font-lock-flush)))
-;; -*- end of LLM written code -*-
 
+;; -*- end of LLM written code -*-
 ;;;###autoload
 (defun llm-fringe-mark (unmark beg end)
   "Mark lines between BEG and END, inclusive, as LLM-generated.
 With prefix arg UNMARK, unmarks the region as LLM-generated."
   (interactive "P\nr")
-  ;; -*- start of LLM written code -*-
   (barf-if-buffer-read-only)
-  ;; -*- end of LLM written code -*-
   (if (not (use-region-p))
       (setq beg (point)
             (end (point))))
@@ -258,8 +260,8 @@ With prefix arg UNMARK, unmarks the region as LLM-generated."
                         (comment-style 'plain))
                     (insert (cdr boundary) "\n")
                     (comment-region pos (1- (point))))))))))))
-  (llm-fringe--reset-tick)
   ;; -*- end of LLM written code -*-
+  (llm-fringe--reset-tick)
   (setq deactivate-mark nil))
 
 (provide 'llm-fringe)
