@@ -1,4 +1,4 @@
-;;; llm-fringe.el --- Mark LLM-written lines in the fringe -*- lexical-binding: t -*-
+;;; llm-fringe.el --- Mark LLM-written lines in the fringe -*- lexical-binding: t; eval: (llm-fringe-mode 1) -*-
 
 ;; Author: Will Dey
 ;; Maintainer: Will Dey
@@ -39,18 +39,22 @@
   :group 'convenience)
 ;; -*- start of LLM written code -*-
 
+;;;###autoload
 (defcustom llm-fringe-start-marker "-*- start of LLM written code -*-"
   "Literal, nonempty, single-line string marking the start of an LLM block.
 Recognized after a line's comment prefix, with case-sensitive matching.
 Toggle `llm-fringe-mode' after changing this value."
   :type 'string
+  :safe #'stringp
   :group 'llm-fringe)
 
+;;;###autoload
 (defcustom llm-fringe-end-marker "-*- end of LLM written code -*-"
   "Literal, nonempty, single-line string marking the end of an LLM block.
 Recognized after a line's comment prefix, with case-sensitive matching.
 Toggle `llm-fringe-mode' after changing this value."
   :type 'string
+  :safe #'stringp
   :group 'llm-fringe)
 
 (defface llm-fringe
@@ -196,8 +200,11 @@ Point movement and text-property changes do not trigger unmarking."
   "Mark lines between BEG and END, inclusive, as LLM-generated.
 With prefix arg UNMARK, unmarks the region as LLM-generated."
   (interactive "P\nr")
-;; -*- start of LLM written code -*-
+                                                                                                                                                  ;; -*- start of LLM written code -*-
   (barf-if-buffer-read-only)
+  (if (not (use-region-p))
+      (setq beg (point)
+            (end (point))))
   (save-excursion
     (save-restriction
       (widen)
@@ -250,7 +257,7 @@ With prefix arg UNMARK, unmarks the region as LLM-generated."
                     (insert (cdr boundary) "\n")
                     (comment-region pos (1- (point))))))))))))
   (llm-fringe--reset-tick)
-;; -*- end of LLM written code -*-
+                                                                                                                                                  ;; -*- end of LLM written code -*-
   (setq deactivate-mark nil))
 
 (provide 'llm-fringe)
