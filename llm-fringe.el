@@ -58,13 +58,6 @@ Toggle `llm-fringe-mode' after changing this value."
   "Face for LLM-written lines' fringe indicators."
   :group 'llm-fringe)
 
-(defvar llm-fringe--inhibit-unmark nil
-  "Non-nil while llm-fringe is changing its own markers.")
-
-(defvar-local llm-fringe--changed-lines nil
-  "Pairs of markers bounding lines edited during the current command.")
-;; -*- end of LLM written code -*-
-
 (define-fringe-bitmap 'llm
   [#b00000111] nil nil '(top :periodic))
 
@@ -141,50 +134,35 @@ Search backwards when BACKWARD is non-nil.  Match includes the comment prefix."
           (setq font-lock-end (max end (line-beginning-position 2))))))
     (or (/= beg font-lock-beg) (/= end font-lock-end))))
 
-(defun llm-fringe--before-change (beg end)
-  "Remember whole lines affected by the impending change at BEG..END."
-  (unless (or llm-fringe--inhibit-unmark undo-in-progress
-              revert-buffer-in-progress-p)
-    (save-excursion
-      (save-restriction
-        (widen)
-        (goto-char end)
-        (setq end (if (and (< beg end) (bolp))
-                      end
-                    (line-beginning-position 2)))
-        (goto-char beg)
-        (setq beg (line-beginning-position))
-        (unless (seq-some (lambda (range)
-                            (and (<= (car range) beg) (<= end (cdr range))))
-                          llm-fringe--changed-lines)
-          ;; Include new text on either side of an inserted newline.
-          (push (cons (copy-marker beg) (copy-marker end t))
-                llm-fringe--changed-lines))))))
+(defvar-local llm-fringe--modified-tick nil)
+;; -*- end of LLM written code -*-
+(defun llm-fringe--reset-tick ()
+  (setq llm-fringe--modified-tick (buffer-chars-modified-tick)))
 
 (defun llm-fringe--post-command ()
-  "Unmark edited lines after the editing command has finished."
-  (let ((ranges (sort llm-fringe--changed-lines
-                      (lambda (a b) (> (car a) (car b))))))
-    (setq llm-fringe--changed-lines nil)
-    (unwind-protect
-        (unless buffer-read-only
-          (save-match-data
-            (dolist (range ranges)
-              ;; -*- end of LLM written code -*-
-              (when (< (car range) (cdr range))
-                (let ((modified (buffer-modified-p)))
-                  (unwind-protect
-                      (llm-fringe-mark :unmark (car range) (cdr range))
-                    ;; -*- start of LLM written code -*-
-                    (restore-buffer-modified-p modified)))))))
-      (dolist (range ranges)
-        (set-marker (car range) nil)
-        (set-marker (cdr range) nil)))))
+  "After a text change, unmark only the line where point ends up."
+  (unless (eql llm-fringe--modified-tick (buffer-chars-modified-tick))
+    (let ((modified (buffer-modified-p))
+          (deactivate-mark deactivate-mark))
+      (unwind-protect
+          (unless (or buffer-read-only
+                      (memq this-command '(undo undo-start undo-only undo-redo
+                                           undo-tree-undo undo-tree-redo)))
+            (save-match-data
+              (save-restriction
+                (widen)
+                (let ((beg (line-beginning-position))
+                      (end (line-beginning-position 2)))
+                  (when (< beg end)
+                    (llm-fringe-mark :unmark beg end))))))
+        (restore-buffer-modified-p modified)
+        (llm-fringe--reset-tick)))))
 
 ;;;###autoload
 (define-minor-mode llm-fringe-mode
   "Hide LLM marker lines and indicate their contents in the left fringe.
-Editing marked lines automatically unmarks them after the command."
+After a text edit, unmark only the line where point ends up.
+Point movement and text-property changes do not trigger unmarking."
   :lighter " LLM"
   (if llm-fringe-mode
       (progn
@@ -197,16 +175,17 @@ Editing marked lines automatically unmarks them after the command."
         (add-to-invisibility-spec 'llm-fringe)
         (add-hook 'font-lock-extend-region-functions
                   #'llm-fringe--extend-region nil t)
-        (add-hook 'before-change-functions #'llm-fringe--before-change nil t)
+        (llm-fringe--reset-tick)
+        (add-hook 'after-revert-hook #'llm-fringe--reset-tick nil t)
         (add-hook 'post-command-hook #'llm-fringe--post-command nil t)
         (unless font-lock-mode (font-lock-mode 1)))
     (font-lock-remove-keywords nil llm-fringe--keywords)
     (remove-from-invisibility-spec 'llm-fringe)
     (remove-hook 'font-lock-extend-region-functions
                  #'llm-fringe--extend-region t)
-    (remove-hook 'before-change-functions #'llm-fringe--before-change t)
+    (remove-hook 'after-revert-hook #'llm-fringe--reset-tick t)
     (remove-hook 'post-command-hook #'llm-fringe--post-command t)
-    (setq llm-fringe--changed-lines nil))
+    (setq llm-fringe--modified-tick nil))
   (save-restriction
     (widen)
     (font-lock-flush)))
@@ -256,21 +235,21 @@ With prefix arg UNMARK, unmarks the region as LLM-generated."
             (unless (and comment-start (not (equal comment-start "")))
               (user-error "Current mode has no comment syntax"))
             (comment-normalize-vars t))
-          (let ((llm-fringe--inhibit-unmark t))
-            (atomic-change-group
-              ;; Markers keep retained spans aligned while delimiters are removed.
-              (dolist (line deletions)
-                (delete-region (car line) (cdr line)))
-              (dolist (range (sort ranges (lambda (a b) (> (car a) (car b)))))
-                (when (< (car range) (cdr range))
-                  (dolist (boundary (list (cons (cdr range) llm-fringe-end-marker)
-                                          (cons (car range) llm-fringe-start-marker)))
-                    (goto-char (car boundary))
-                    (unless (bolp) (insert "\n"))
-                    (let ((pos (point))
-                          (comment-style 'plain))
-                      (insert (cdr boundary) "\n")
-                      (comment-region pos (1- (point)))))))))))))
+          (atomic-change-group
+            ;; Markers keep retained spans aligned while delimiters are removed.
+            (dolist (line deletions)
+              (delete-region (car line) (cdr line)))
+            (dolist (range (sort ranges (lambda (a b) (> (car a) (car b)))))
+              (when (< (car range) (cdr range))
+                (dolist (boundary (list (cons (cdr range) llm-fringe-end-marker)
+                                        (cons (car range) llm-fringe-start-marker)))
+                  (goto-char (car boundary))
+                  (unless (bolp) (insert "\n"))
+                  (let ((pos (point))
+                        (comment-style 'plain))
+                    (insert (cdr boundary) "\n")
+                    (comment-region pos (1- (point))))))))))))
+  (llm-fringe--reset-tick)
 ;; -*- end of LLM written code -*-
   (setq deactivate-mark nil))
 
