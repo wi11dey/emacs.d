@@ -200,11 +200,13 @@ Point movement and text-property changes do not trigger unmarking."
   "Mark lines between BEG and END, inclusive, as LLM-generated.
 With prefix arg UNMARK, unmarks the region as LLM-generated."
   (interactive "P\nr")
-                                                                                                                                                  ;; -*- start of LLM written code -*-
+  ;; -*- start of LLM written code -*-
   (barf-if-buffer-read-only)
+  ;; -*- end of LLM written code -*-
   (if (not (use-region-p))
       (setq beg (point)
             (end (point))))
+  ;; -*- start of LLM written code -*-
   (save-excursion
     (save-restriction
       (widen)
@@ -257,7 +259,7 @@ With prefix arg UNMARK, unmarks the region as LLM-generated."
                     (insert (cdr boundary) "\n")
                     (comment-region pos (1- (point))))))))))))
   (llm-fringe--reset-tick)
-                                                                                                                                                  ;; -*- end of LLM written code -*-
+  ;; -*- end of LLM written code -*-
   (setq deactivate-mark nil))
 
 (provide 'llm-fringe)
