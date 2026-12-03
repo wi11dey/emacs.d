@@ -2373,7 +2373,6 @@ See also Info node `(eshell)Top'."
 
   (setq $-header-style nil
         $-show-welcome-message nil
-        $-show-busy-indicator nil
         $-chat-mode-enabled nil
         $-context-sources '(region)
         $-preferred-agent-config 'codex)
