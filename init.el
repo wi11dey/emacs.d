@@ -2391,6 +2391,14 @@ See also Info node `(eshell)Top'."
   ;;;; OpenAI
   _(setq $-openai-authentication ($-openai-make-authentication :login t))
 
+  ;;;; Attention
+  (p@ckage $-attention
+    ;;;;; Build
+    ~(straight-use-package '$)
+    !^
+
+    ($-mode))
+
   @$)
 
 ;;; init.el ends here
