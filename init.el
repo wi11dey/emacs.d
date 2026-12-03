@@ -541,9 +541,16 @@
   ;;;;; Text modes
   (add-hook 'text-mode-hook #'$-mode))
 
+(p@ckage eldoc
+  ;;;; Mode line
+  (delight '$-mode nil '$))
+
 (p@ckage form-feed
   ;;;; Build
   ~(straight-use-package '($ :type git :host github :repo "emacsmirror/form-feed"))
+
+  ;;;; Mode line
+  (delight '$-mode nil '$)
 
   ;;;; Enable
   ;;;;; Compilation
