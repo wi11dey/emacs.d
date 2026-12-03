@@ -924,7 +924,7 @@
   ~(straight-use-package '$)
   !^
 
-  (setq $-checkers '(rust-cargo)
+  (setq $-checkers '(rust-cargo haskell-stack-ghc)
         $-display-errors-delay 0.1
         $-global-modes '(rust-mode rust-ts-mode)
         $-rust-check-tests nil)
