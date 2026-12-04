@@ -708,16 +708,16 @@
 
   ;;;; In buffer
   (setq $-in-buffer t)
+  !(defun my/$-disable-in-minibuffer ()
+     (setq-local $-mode nil))
+  (add-hook 'minibuffer-setup-hook #'my/$-disable-in-minibuffer -90)
 
   ;;;; TAB to accept
   (keymap-set $-minibuffer-map "TAB" #'$-force-complete-and-exit)
   (keymap-set $-minibuffer-map "<tab>" #'$-force-complete-and-exit)
 
   ;;;; Enable
-  ($-mode)
-
-  ;; Use Vertico for minibuffer completion:
-  (remove-hook 'minibuffer-setup-hook #'$-minibuffer-setup))
+  ($-mode))
 
 (p@ckage isearch
   ;;;; Count matches
