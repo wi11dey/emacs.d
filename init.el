@@ -38,6 +38,7 @@
 ;; TODO Go through and reorganize
 ;; TODO Break up "Keybindings" headings
 ;; TODO make everything after  independent of order in file
+;; TODO stop using symb0l
 
 (defgroup my nil
   "Customizations for personal Emacs modifications."
@@ -1933,10 +1934,7 @@ See also Info node `(eshell)Top'."
   !(defun my/$-truncate-lines ()
      (setq truncate-lines t))
   (add-hook '$-mode-hook #'my/$-truncate-lines)
-  (add-hook 'my/visual-line-ignore-modes #'$-mode)
-
-  ;;;; Variable Pitch
-  (add-hook '$-mode-hook #'variable-pitch-mode))
+  (add-hook 'my/visual-line-ignore-modes #'$-mode))
 
 (p@ckage font-lock-studio
   ;;;; Build
