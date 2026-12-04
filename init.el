@@ -280,7 +280,10 @@
   (setq ring-bell-function #'ignore)
 
   ;;;; Fill column
-  (setq-default fill-column 80))
+  (setq-default fill-column 120)
+
+  ;;;; History
+  (setq history-length 0))
 
 (p@ckage blink-cursor
   ;;;; Disable
