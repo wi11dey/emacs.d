@@ -207,7 +207,7 @@
 
   ;;;; Help
   (define-advice where-is-internal
-      (:around (orig command &optional keymap &rest args) my/$)
+      (:around (orig command &optional keymap &rest args) my/$-lookup)
     "Include XFK command map in ordinary binding lookups."
     (apply orig command
            (if (and (null keymap)
@@ -241,10 +241,7 @@
   ~(straight-use-package '($ :type git :host github :repo "wi11dey/symb0l"))
 
   ;;;; Load
-  !^
-
-  ;;;; Enable
-  ($-mode))
+  !^)
 
 (p@ckage novice
   ;;;; Disable
