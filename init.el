@@ -1058,6 +1058,8 @@
   ~(straight-use-package '$)
   ~^
 
+  ;;(setq $-rust-search-dependencies t)
+
   ;;;; Searcher
   ;;;;; macOS
   ;; git grep -E is not POSIX-compliant on macOS; use BSD POSIX grep there instead:
