@@ -2175,18 +2175,20 @@ See also Info node `(eshell)Top'."
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ".rec" string-end) @'$)))
 
+(p@ckage lsp-mode
+  (setq lsp-enable-snippet nil
+        lsp-enable-file-watchers nil
+        lsp-completion-provider :none
+        lsp-headerline-breadcrumb-enable nil))
+
 (p@ckage lean4-mode
-  ;;;; Build
+;;;; Build
   ~(straight-use-package '($
                            :type git
                            :host github
                            :repo "leanprover-community/lean4-mode"
                            :files ("*.el" "data")))
   ~^
-
-  ;;;; Memory limit
-  ;; Use at most 2GiB of memory:
-  (setq lean4-memory-limit 2048)
 
   ;;;; Auto mode
   (add-to-list 'auto-mode-alist (cons (rx ?. "lean" string-end) @'$)))
