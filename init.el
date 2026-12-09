@@ -241,7 +241,10 @@
   ~(straight-use-package '($ :type git :host github :repo "wi11dey/symb0l"))
 
   ;;;; Load
-  !^)
+  !^
+
+  ;;;; Enable
+  ($-mode))
 
 (p@ckage novice
   ;;;; Disable
@@ -1911,7 +1914,10 @@ See also Info node `(eshell)Top'."
 
 (p@ckage compile
   ;;;; Recompile
-  (keymap-global-set "C-c C-a" @'recompile))
+  (keymap-global-set "C-c C-a" @'recompile)
+
+  ;;;; History
+  (put 'compile-history 'history-length 10))
 
 (p@ckage emacs-lisp
   ;;;; Indentation
