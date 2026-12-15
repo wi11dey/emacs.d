@@ -1568,10 +1568,10 @@ See also Info node `(eshell)Top'."
     "")
   (setq $-agenda-files (list my/$-todo-file))
   (setq $-todo-keywords '((sequence
-                          "TODO(t)"
-                          "BLOCKED(b)"
-                          "|"
-                          "DONE(d)")))
+                           "TODO(t)"
+                           "BLOCKED(b)"
+                           "|"
+                           "DONE(d)")))
 
   ;;;; Outline path completion
   ~(require '$-goto)
@@ -1605,9 +1605,6 @@ See also Info node `(eshell)Top'."
   ;;;;; Heading
   (setq $-insert-heading-respect-content t)
   _(keymap-set $-mode-map "C-<return>" @'$-meta-return)
-
-  ;;;; Agenda
-  (keymap-set global-map "C-c a" @'$-agenda)
 
   ;;;; Faces
   (setq $-cycle-level-faces nil)
@@ -2392,6 +2389,9 @@ See also Info node `(eshell)Top'."
   ;;;; Mode line
   (delight '$-completion-mode nil '$-completion)
   (delight '$-ui-mode nil '$-ui)
+
+  ;;;; Keybinding
+  (keymap-set global-map "C-c a" @'$)
 
   (setq $-header-style nil
         $-show-welcome-message nil
