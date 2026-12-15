@@ -1872,7 +1872,14 @@ See also Info node `(eshell)Top'."
 
   ;;;; Code lang modes
   ;;;;; Julia
-  _(add-to-list 'markdown-code-lang-modes (cons "julia" @'julia-mode)))
+  _(add-to-list 'markdown-code-lang-modes (cons "julia" @'julia-mode))
+
+  ;;;; Auto-revert Obsidian
+  !(defun my/$-auto-revert-obsidian ()
+     (when (and buffer-file-name
+                (locate-dominating-file buffer-file-name ".obsidian"))
+       (auto-revert-mode)))
+  (add-hook '$-hook #'my/$-auto-revert-obsidian))
 
 (p@ckage pdf-tools
   ;;;; Build
