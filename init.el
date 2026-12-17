@@ -2411,7 +2411,11 @@ See also Info node `(eshell)Top'."
                          (no-littering-expand-var-file-name "agent-shell/")))
 
   ;;;; OpenAI
-  _(setq $-openai-authentication ($-openai-make-authentication :login t))
+  (p@ckage $-openai
+    _(setq $-authentication ($-make-authentication :login t)
+           $-default-model-id "MODEL-ID"
+           $-default-model-id "gpt-6.2-sol"
+           $-default-config-options '(("reasoning_effort" . "low"))))
 
   ;;;; Attention
   (p@ckage $-attention
